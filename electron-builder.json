@@ -1,0 +1,51 @@
+{
+  "appId": "app.d2mainframe.desktop",
+  "productName": "D2 Mainframe",
+  "directories": {
+    "app": "app",
+    "output": "dist"
+  },
+  "files": [
+    "**/*",
+    "!ui"
+  ],
+  "electronLanguages": [
+    "en-US",
+    "en-GB"
+  ],
+  "protocols": [
+    {
+      "name": "D2 Mainframe sign-in",
+      "schemes": [
+        "d2mainframe"
+      ]
+    }
+  ],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "icon.ico"
+  },
+  "nsis": {
+    "include": "installer.nsh",
+    "oneClick": true,
+    "perMachine": false,
+    "deleteAppDataOnUninstall": false,
+    "artifactName": "D2-Mainframe-Setup.exe"
+  },
+  "publish": {
+    "provider": "github"
+  }
+}

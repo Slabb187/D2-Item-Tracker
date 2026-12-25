@@ -1,0 +1,11 @@
+/* added by the PC version: account link and the sign-in page */
+#acct{color:var(--link);font-weight:600;white-space:nowrap}
+#acct[aria-current]{color:var(--ink);text-decoration:none}
+.si{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:24px}
+.si h2{margin-bottom:14px}.si .big{font-size:18px}
+.si .go{font-size:18px;padding:12px 22px;min-height:52px}
+.si form{display:grid;gap:12px;max-width:420px}.si form label{display:grid;gap:4px;font-weight:600}
+.si aside{background:var(--pan);border-radius:8px;padding:20px}.si aside ul{margin:0;padding-left:20px}.si aside li{margin-bottom:8px}
+.pcerr{color:var(--bad);font-weight:600}.pcok{color:var(--ok);font-weight:600}
+@media(max-width:820px){.si{grid-template-columns:minmax(0,1fr);gap:24px}}
+#upd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:8px 20px;background:var(--pan2);font-weight:600}

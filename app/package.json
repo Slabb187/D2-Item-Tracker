@@ -1,0 +1,11 @@
+{
+  "name": "d2-mainframe",
+  "productName": "D2 Mainframe",
+  "version": "1.1.0",
+  "description": "Destiny 2 roll library, build maker and gear checker. Unofficial fan tool.",
+  "author": "D2 Mainframe",
+  "main": "main.js",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

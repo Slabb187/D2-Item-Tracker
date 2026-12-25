@@ -1,0 +1,34 @@
+name: Build, test and release
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: release
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && (cd app && npm ci) && mkdir -p shots
+      - name: Test sign-in against a stand-in for Bungie
+        run: node test/run.js
+      - name: Build the installer, and a newer one to update to
+        run: |
+          pub="-c.publish.provider=github -c.publish.owner=${GITHUB_REPOSITORY%/*} -c.publish.repo=${GITHUB_REPOSITORY#*/}"
+          npx electron-builder --win --publish never $pub
+          npx electron-builder --win --publish never $pub -c.extraMetadata.version=99.0.0 -c.directories.output=newer
+      - name: Install it, sign-in link, update
+        run: node test/windows.js dist/D2-Mainframe-Setup.exe newer 99.0.0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots }
+      - name: Release, if this version is new
+        run: |
+          v="v$(node -p "require('./app/package.json').version")"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v is already out"; exit 0; fi
+          gh release create "$v" dist/D2-Mainframe-Setup.exe dist/D2-Mainframe-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "D2 Mainframe $v" --notes "Download D2-Mainframe-Setup.exe and open it. Installed copies update themselves."
