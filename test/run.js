@@ -61,6 +61,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   await p.evaluate(() => { location.hash = 'home'; }); await p.waitForSelector('.vc', { timeout: 15000 }); await shot('home'); const home = await text(), now = new Date(), wd = (now.getUTCDay() + 7 - 5) % 7 + (now.getUTCHours() - 17) / 24, here = wd >= 0 && wd < 4; console.log("Xur's days:", here);
   assert(!/undefined|NaN|\[object/.test(home)); assert.equal(await p.$$eval('.vc', l => l.length), 1); const card = await p.textContent('.vc'); assert(/Banshee-44/.test(card) && /1 more gun/.test(card) && /1 Exotic Cipher/.test(card), card); assert(card.indexOf('(100)') > 0 && card.indexOf('(100)') < card.indexOf('more gun'), 'best roll first'); assert(home.includes('Dual Destiny') && !home.includes('Relic'));
   if (here) assert(home.includes(ex.n) && home.includes(xgun.n) && /You have one/.test(home) && /His best gun roll/.test(home)); else assert(/He’s away/.test(home));
+  await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(100); await shot('home-low'); await p.click('.hb a[href="#builds"]'); await p.waitForSelector('[data-act=newb]'); await p.click('#hm'); await p.waitForSelector('.hb');
   // Equip a starter build with everything it wants spread around the account
   const pre = J('presets').findIndex(x => x.c === 'Titan' && x.set && x.sc === 4), B = J('presets')[pre], cls = 'c0', eg = [];
   const put = (h, loc, o) => { const i = kit.mk(String(h), loc, o); G.items.set(i.id, i); eg.push(i); return i; };
@@ -102,8 +103,24 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   mode = 'expired'; await p.waitForSelector('text=ran out'); assert.equal((await inv()).w.length > 4, true, 'gear stays after sign-in ends');
   await p.click('[data-act=gv][data-v=wish]'); await p.waitForSelector('[data-act=wishsave]');
   const [dl] = await Promise.all([e.evaluate(({ session }) => new Promise(r => session.defaultSession.once('will-download', (_e, i) => { i.cancel(); r(i.getFilename()); }))), p.waitForTimeout(200).then(() => p.click('[data-act=wishsave][data-v=mine]'))]); assert.equal(dl, 'dim-what-i-want.txt');
-  for (const h of ['home', 'weapons', 'armour', 'builds', 'farm', 'activity', 'act-3', 'characters', 'about', 'gun-' + gun.h]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(400); assert(!/undefined|NaN|\[object/.test(await text()), h); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h + ' overflows'); if (h === 'weapons') await shot('weapons'); }
+  for (const h of ['home', 'weapons', 'armour', 'builds', 'farm', 'activity', 'act-3', 'characters', 'about', 'gun-' + gun.h]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(400); assert(!/undefined|NaN|\[object/.test(await text()), h); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h + ' overflows'); await shot('page-' + h.split('-')[0]); assert.equal(await p.isVisible('#tabs'), h !== 'home'); assert.equal(await p.isVisible('#hm'), h !== 'home'); }
   assert(await p.evaluate(() => document.fonts.check('16px Archivo')));
+  // Nothing in the header may overlap, and no page may scroll sideways, at any window width
+  for (const w of [400, 700, 800, 1000, 1120, 1280]) {
+    await e.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0].setSize(w, 800), w); await p.waitForTimeout(250);
+    for (const h of ['home', 'signin', 'weapons', 'builds', 'characters', 'gear']) {
+      await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(150);
+      for (const long of [false, true]) {
+      const bad = await p.evaluate(long => {
+        const ac = document.querySelector('#acct'), was = ac.innerHTML; if (long) ac.textContent = 'AVeryLongGuardianNameIndeed#1234';
+        const r = [...document.querySelectorAll('header button,header a,header h1')]/* the text as well as its box, as text can spill out */.map(x => { if (x.id === 'acct') return [x.textContent, x.getBoundingClientRect()]; const g = document.createRange(); g.selectNodeContents(x); const a = x.getBoundingClientRect(), b = g.getBoundingClientRect(); return [x.textContent.trim() || x.id, { width: a.width, left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: a.top, bottom: a.bottom }]; }).filter(x => x[1].width);
+        const out = []; r.forEach(([a, A], i) => r.slice(i + 1).forEach(([b, B]) => { if (A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1) out.push(a + ' over ' + b); }));
+        if (document.documentElement.scrollWidth > innerWidth) out.push('scrolls sideways'); ac.innerHTML = was; return out;
+      }, long);
+      assert.deepEqual(bad, [], h + ' at ' + w + (long ? ' with a long name' : '')); }
+      if (w === 800) await shot('w800-' + h);
+    }
+  }
   await e.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(420, 800)); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); await p.evaluate(() => { location.hash = 'characters'; }); await p.waitForTimeout(300); await shot('narrow-characters'); await p.evaluate(() => { location.hash = 'home'; }); await p.waitForTimeout(300); await shot('narrow-home'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'characters overflows'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
   await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.equal((await inv()).w.length > 4, true, 'gear survives a restart'); await e.close();
   srv.close(); console.log('page errors', errs); assert.equal(errs.length, 0); console.log('ALL PASSED');

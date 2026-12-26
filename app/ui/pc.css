@@ -36,3 +36,43 @@ h1{white-space:nowrap}
 .h2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.xl .row{width:100%;grid-template-columns:minmax(0,1fr) auto;padding:8px 0;background:none}.xl .row .ic{--s:44px}.sale{margin-top:12px}.sale p{margin:8px 0 0}.sale .meta{display:block}.sale .txt.n{padding:0;min-height:0;text-align:left}.fl{display:flex;flex-wrap:wrap;gap:8px}.h2c h4{margin:16px 0 6px}
 @media(max-width:860px){.h2c{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.hb{grid-template-columns:repeat(2,minmax(0,1fr))}.hb .meta{display:none}nav a{font-size:11px}}
+
+/* ---- the look: each section has one colour, taken from the game's elements. Fills instead of outlines, so there's less to read past */
+:root{--bg:#14151a;--pan:#1f2129;--pan2:#2b2e39;--line:#ffffff14;--head:#1a1c23;--acc:#f3f2ee;--fld:#3a3d49}
+[data-page=weapons]{--acc:#ff935a;--fld:#bd4617}[data-page=armour]{--acc:#93a8ff;--fld:#3450d6}[data-page=builds]{--acc:#c4a2ff;--fld:#7443c4}[data-page=activity]{--acc:#74cdf7;--fld:#18709f}
+[data-page=farm]{--acc:#66dd99;--fld:#1a7a42}[data-page=characters]{--acc:#f9a3d7;--fld:#ad3b84}[data-page=gear]{--acc:#ecc548;--fld:#896509}
+html{background:var(--bg)}body{background:linear-gradient(color-mix(in srgb,var(--fld) 30%,var(--bg)),var(--bg) 420px) no-repeat var(--bg)}
+header{background:color-mix(in srgb,var(--fld) 30%,var(--bg));border-bottom:0}
+nav a[aria-current]{color:var(--acc);border-color:var(--acc)}
+button,select,input,textarea{border-color:transparent;border-radius:8px}button:hover{border-color:transparent;background:color-mix(in srgb,var(--acc) 16%,var(--pan2))}
+input,textarea,select{background:var(--pan)}input::placeholder{color:#9a9ca6}
+button.go,button.go:hover{background:var(--gold);border-color:var(--gold)}button.go:hover{background:#f7d970}button.txt,button.txt:hover,.tp,.tp:hover{background:none}
+#back,#hm{background:#ffffff1a;border-color:transparent}#hm{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px 8px 11px;border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none}#hm:hover,#back:hover{background:#ffffff2e}#hm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#purp{border:0;gap:6px;overflow:visible}#purp button,#purp button+button{border:0;border-radius:8px;min-height:40px}#purp button:hover{background:#ffffff14}
+#purp button[aria-pressed=true],.seg button[aria-pressed=true],.els button[aria-pressed=true]{background:var(--acc);color:var(--dark);border-color:transparent}
+.row{background:none;border:0;border-radius:8px;border-bottom:1px solid var(--line);margin-bottom:0}.row:hover{background:color-mix(in srgb,var(--acc) 9%,transparent);border-color:var(--line)}
+section.b{border-top:0;padding-top:8px;margin-top:34px}.pan,.card,.wslot,.cs{border-radius:12px}
+.pan button:not(.go,.txt,.tp,.row,.con,.hero),.card button:not(.go,.txt,.tp,.row),.wslot button:not(.go,.txt,.tp),#over button:not(.go,.txt,.tp,.row),.pan select,.pan input:not([type=checkbox]),.card select,#over select,#over input:not([type=checkbox]){background:var(--pan2)}
+.bag>button:not(.txt),.pan .bag>button:not(.txt){background:none}
+.verd,.vd{background:color-mix(in srgb,var(--fld) 55%,var(--pan))}.verd .meta,.verd label{color:#eceaf0}.verd button:not(.go){border-color:transparent;background:#ffffff1f}
+#over>div{background:var(--pan);border:0;border-radius:14px;padding:22px}#over .card,#over .cmp>div{background:var(--pan2)}
+#tip{border:0;border-radius:14px}.th button{border-color:transparent;background:#ffffff1a}
+.bar>i,.prog{border-radius:9px}.ic{border-radius:7px}.ic.p{border-radius:50%}
+#upd,#drop,#pcjobs{background:color-mix(in srgb,var(--fld) 45%,var(--pan));border-bottom:0}
+/* a build, loadout or vendor's gun takes the colour of its element */
+.card:is(.Kinetic,.Arc,.Solar,.Void,.Stasis,.Strand,.Prismatic),.subb{background:color-mix(in srgb,var(--e) 17%,var(--pan))}
+.card:is(.Arc,.Solar,.Void,.Stasis,.Strand,.Prismatic,.Kinetic) button:not(.go,.txt,.tp,.row),.subb select,.subb button:not(.tp,.con){background:#ffffff17}.subb{border-radius:12px;padding:16px;align-self:start}.subb .seg button[aria-pressed=true]{background:var(--e);color:var(--dark)}.subb .cs{background:#0003;margin:0}.subb option{background:var(--pan)}
+.cs h4{color:var(--acc)}
+/* home */
+.hb{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 34px}.hb a,.hb a:hover{border:0;border-radius:12px;background:var(--fld);color:#fff;padding:18px;align-items:flex-start;flex-direction:column;justify-content:space-between;min-height:132px}.hb a:hover{background:color-mix(in srgb,var(--fld) 84%,#fff)}
+.hb svg{width:34px;height:34px}.hb b{font-size:19px;font-stretch:112%}.hb .meta{color:#fff}.hb a:last-child:nth-child(4n+3){grid-column:span 2}
+.h2c>.pan{margin:0;padding:22px}.h2c>.xu{background:color-mix(in srgb,#8a4fe0 24%,var(--pan))}.h2c>.ft{background:color-mix(in srgb,#1d86bd 26%,var(--pan))}.h2c>.pan button:not(.txt,.tp,.row,.go){background:#ffffff1a}.h2c>.pan button:not(.txt,.tp,.row,.go):hover{background:#ffffff33}.h2c .tag{background:#ffffff1a;border-radius:8px;padding:9px 13px;font-size:16px;font-weight:600}.xl .row{background:none;border-radius:0}.xl .row:last-child{border:0}
+.way{background:color-mix(in srgb,var(--gold) 20%,var(--pan))}
+@media(max-width:900px){.hb{grid-template-columns:repeat(2,minmax(0,1fr))}.hb a:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:760px){nav{background:color-mix(in srgb,var(--fld) 22%,var(--bg));border-top:0}#hm span,header:has(#hm:not([hidden])) h1{display:none}#hm{padding:8px 11px}.hb a,.hb a:hover{min-height:96px;padding:14px}}
+@media(prefers-reduced-motion:no-preference){.hb a,#hm{transition:background-color .12s}}
+/* middling windows: the tabs get their own line, so nothing in the header is squeezed */
+header .in>*{flex-shrink:0}
+@media(min-width:761px) and (max-width:1100px){header .in{flex-wrap:wrap;row-gap:0}header nav{order:9;width:100%;margin:0;justify-content:space-between}header:has(#purp:not(:empty)) nav{margin-bottom:4px}}
+header .in>#acct{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){header h1{display:none}}
