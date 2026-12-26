@@ -26,6 +26,12 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
   // things that go wrong are said plainly
   W.scope = false; await assert.rejects(go(W, { char: 'c0', items: [twin.id] }), /permission/); W.scope = true;
   const p = presets.find(p => p.c === 'Titan'); W.locked = Object.keys(H.plug).filter(h => H.plug[h][0] === p.super); r = await go(W, { char: 'c0', items: ['1'], sub: { e: EL[p.e], super: p.super, aspect: [], fragment: [] } }); assert(r.problems.some(x => /unlocked/.test(x)) && r.problems.some(x => /any more/.test(x)));
+  // single pieces: moving a worn exotic to the vault or another character, and an exotic that pushes out the old one
+  const Z = world1(0), wear = i => { [...Z.items.values()].forEach(o => { if (!o.sub && o.loc === i.loc && o.eq && o !== i && (H.i[o.h] & 7) === (H.i[i.h] & 7)) o.eq = false; }); }, z1 = mk(x(0), 'c0', { eq: true }), z2 = mk(x(2), 'vault'), z3 = mk(g(1), 'c2', { post: true }); [z1, z2, z3].forEach(i => Z.items.set(i.id, i)); wear(z1);
+  r = await go(Z, { char: 'c0', items: [z2.id] }); assert(z2.eq && !z1.eq && z1.loc === 'c0'); assert.equal(r.problems.length, 0); assert.equal(r.notes.length, 1); assert(/only one exotic/.test(r.notes[0]));
+  r = await go(Z, { moves: [{ id: z2.id, to: 'c1' }, { id: z3.id, to: 'vault' }] }); assert(z2.loc === 'c1' && !z2.eq && z3.loc === 'vault' && !z3.post, 'a worn piece can be sent away'); assert.equal(r.problems.length, 0);
+  for (const c of chars) for (let s = 0; s < 8; s++) assert.equal([...Z.items.values()].filter(i => !i.sub && i.loc === c.id && i.eq && (H.i[i.h] & 7) === s).length, 1);
+  r = await go(Z, { char: 'c1', sub: { e: 'void' } }); assert.equal(H.sub[[...Z.items.values()].find(i => i.sub && i.loc === 'c1' && i.eq).h][1], 'void'); assert.equal(r.done.set, 0);
   // weapon perks: picks the wanted one on a gun with a choice, leaves a crafted gun alone
   const [pa, pb] = Object.keys(H.p), gun = mk(g(0), 'c0', { sockets: [pa], re: { 0: [pa, pb] } }), made = mk(g(1), 'c0', { crafted: true, sockets: [pa], re: { 0: [pa, pb] } }); const V = world1(0, [gun, made]); await go(V, { char: 'c0', items: [gun.id, made.id], perks: { [gun.id]: [H.p[pb]], [made.id]: [H.p[pb]] } }); assert.equal(gun.sockets[0], pb); assert.equal(made.sockets[0], pa);
   console.log('EQUIP TEST PASSED');

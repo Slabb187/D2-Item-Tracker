@@ -10,7 +10,7 @@ const base = !app.isPackaged && process.env.D2_TEST_BASE || undefined;
 const bungie = makeClient({ base, fetch: (u, o) => net.fetch(u, { ...o, credentials: 'include' /* Bungie asks apps to keep its cookies, so reads and changes go to the same server */ }) });
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
-let update = null, job = null, stop = false, lastRead = 0;
+let update = null, lastRead = 0;
 let win = null, pending = null, tok = null, busy = false, early = null;
 const file = n => path.join(app.getPath('userData'), n);
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
@@ -32,14 +32,14 @@ function loadToken() {
   try { tok = JSON.parse(safeStorage.decryptString(fs.readFileSync(file('signin.bin')))); } catch { tok = null; }
 }
 const live = () => !!tok && tok.until > Date.now();
-const status = x => { const k = keys(); return { ready: !!k, builtIn: !!k?.built, signedIn: live(), waiting: !!pending, busy, version: app.getVersion(), update, job, live: live() ? lastRead : 0, ...x }; };
+const status = x => { const k = keys(); return { ready: !!k, builtIn: !!k?.built, signedIn: live(), waiting: !!pending, busy, version: app.getVersion(), update, jobs: jobs.map(({ job, until, stop, ...x }) => x), live: live() ? lastRead : 0, ...x }; };
 const tell = x => win && !win.isDestroyed() && win.webContents.send('pc:changed', status(x));
 
 async function sync() {
   if (busy) return status();
   if (!live()) return status({ error: 'Sign in with Bungie to update your gear.' });
   busy = true; tell();
-  try { const gear = await bungie.gear(keys(), tok); busy = false; lastRead = Date.now(); return status({ gear }); }
+  try { const x = await readAll(); busy = false; return status(x); }
   catch (e) {
     busy = false;
     if (e instanceof SignInError) { tok = null; keepToken(); }
@@ -47,51 +47,82 @@ async function sync() {
   }
 }
 
-// While the app is open and signed in, look for new drops every minute. Problems stay quiet and the next look tries again
+const HASHES = path.join(SITE, 'hashes.json'), TICK = { tick: true };
+let hashes = null, latest = { at: 0 }, changedAt = 0;
+// Reads everything on the account once, for both the gear lists and the Characters screen
+async function readAll(t = tok) {
+  hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
+  const { me, p } = await bungie.profile(keys(), t, '102,200,201,205,300,304,305,310');
+  latest = { S: readState(me, p, hashes), at: Date.now() }; lastRead = latest.at;
+  return { gear: bungie.trim(me, p), inventory: forPage(latest.S, hashes) };
+}
+function lost(e) { if (e instanceof SignInError) { tok = null; keepToken(); } return status({ error: e.message }); }
+
+// While the app is open and signed in, look for new drops and changes every minute. Problems stay quiet and the next look tries again
 const EVERY = base ? 1500 : 60 * 1000;
 let looking = false;
 async function look() {
   if (!win || busy || looking) return;
   if (tok && !live()) { tok = null; keepToken(); return tell({ ended: true }); }
-  if (!tok || job?.phase === 'working') return;
-  looking = true; const mine = tok;
-  try { const gear = await bungie.gear(keys(), mine); if (tok === mine) { lastRead = Date.now(); tell({ gear, quiet: true }); } }
+  if (!tok || working || Date.now() - changedAt < EVERY / 6) return;
+  looking = true; const mine = tok, from = changedAt;
+  try { const x = await readAll(mine); if (tok === mine && from === changedAt && !working) tell({ ...x, quiet: true }); }
   catch (e) { if (e instanceof SignInError && tok === mine) { tok = null; keepToken(); tell({ ended: true }); } }
   looking = false;
 }
 
-const HASHES = path.join(SITE, 'hashes.json');
-let hashes = null, readAt = null;
-async function readAll() {
-  hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
-  const { me, p } = await bungie.profile(keys(), tok, '102,200,201,205,300,304,305,310');
-  return readState(me, p, hashes);
-}
-const lost = e => { if (e instanceof SignInError) { tok = null; keepToken(); } return status({ error: e.message }); };
-const pause = ms => new Promise(r => { const end = Date.now() + ms, t = setInterval(() => { if (stop || Date.now() >= end) { clearInterval(t); r(); } }, 200); });
-async function equip(j) {
-  if (job && job.phase !== 'done') return status();
-  if (!live()) return status({ error: 'Sign in with Bungie to equip a build.' });
-  stop = false; job = { phase: 'working', name: String(j?.name || 'Build').slice(0, 80), text: 'Checking where everything is' }; tell({ tick: true });
-  const say = text => { job = { ...job, phase: 'working', text }; tell({ tick: true }); }, total = { moved: 0, equipped: 0, set: 0 };
-  (async () => {
-    try {
-      // In an activity Bungie allows moving but not equipping, so keep trying for half an hour
-      for (const end = Date.now() + 30 * 60 * 1000; ;) {
-        const S = readAt && Date.now() - readAt.at < 5000 ? readAt.S : await readAll(); readAt = null;
-        const r = await run({ S, H: hashes, job: j, say, stopped: () => stop, post: (path, body) => { if (!live()) throw new SignInError('Your Bungie sign-in ran out. Sign in again, then press Equip again.'); return bungie.post(keys(), tok, path, body); }, wait: base ? () => Promise.resolve() : undefined });
-        for (const k in total) total[k] += r.done[k];
-        if (!r.waiting) { job = { ...job, phase: 'done', text: '', done: total, problems: r.problems }; break; }
-        if (stop || Date.now() > end) throw new Error('Stopped.');
-        job = { ...job, phase: 'waiting', done: total, problems: r.problems }; tell({ tick: true });
-        await pause(base ? 1000 : 30 * 1000);
-        if (stop) throw new Error('Stopped.');
-      }
-      tell({ tick: true });
-    } catch (e) {
-      const s = lost(e); job = { ...job, phase: 'done', text: '', done: total, problems: job.problems || [], failed: e.message === 'Stopped.' ? 'Stopped. Anything already moved stays where it is now.' : e.message }; tell(s.signedIn ? { tick: true } : { ended: true });
+// Changes run one at a time. One that can't be equipped yet, because you're in an activity, is held and tried again until it works
+const RETRY = base ? 1000 : 30 * 1000, GIVE_UP = 30 * 60 * 1000;
+let jobs = [], working = false, nextTry = 0, made = 0;
+const finish = (r, x) => { Object.assign(r, { phase: 'done', text: '' }, x); changedAt = Date.now(); };
+async function work() {
+  if (working) return;
+  working = true;
+  try {
+    for (;;) {
+      const fresh = jobs.find(r => r.phase === 'queued');
+      if (fresh) { await doJob(fresh, false); continue; }
+      const held = jobs.filter(r => r.phase === 'waiting');
+      if (!held.length || Date.now() < nextTry) break;
+      for (const r of held) if (r.phase === 'waiting') await doJob(r, true);
+      nextTry = Date.now() + RETRY;
     }
-  })();
+  } finally { working = false; }
+}
+async function doJob(r, again) {
+  if (Date.now() > r.until) { finish(r, { failed: 'Gave up after half an hour in an activity. The gear is on your character, so you can equip it in game.' }); return tell(TICK); }
+  if (!again) { r.phase = 'working'; r.text = 'Checking where everything is'; tell(TICK); }
+  try {
+    if (!live()) throw new SignInError('Your Bungie sign-in ran out. Sign in again, then try once more.');
+    if (Date.now() - latest.at > 5000) await readAll();
+    const S = latest.S, slot = id => S.items.get(id)?.slot;
+    // A newer choice for the same slot or piece wins over one still being held
+    if (!again) for (const h of jobs.filter(h => h.phase === 'waiting')) {
+      const same = h.job.char === r.job.char, moved = new Set((r.job.moves || []).map(m => m.id)), taken = new Set((r.job.items || []).map(slot));
+      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null;
+      if (!h.job.items.length && !h.job.sub) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
+    }
+    const out = await run({ S, H: hashes, job: r.job, stopped: () => r.stop, wait: base ? () => Promise.resolve() : undefined,
+      say: text => { if (again) return; r.text = text; tell(TICK); },
+      post: (path, body) => { if (!live()) throw new SignInError('Your Bungie sign-in ran out. Sign in again, then try once more.'); changedAt = Date.now(); return bungie.post(keys(), tok, path, body); } });
+    for (const k in out.done) r.done[k] += out.done[k];
+    r.problems = out.problems; r.notes = out.notes; latest.at = Date.now();
+    if (out.waiting && !r.stop) { r.phase = 'waiting'; r.text = ''; if (!again) nextTry = Date.now() + RETRY; } else finish(r, {});
+    changedAt = Date.now(); tell({ ...TICK, inventory: forPage(S, hashes) });
+  } catch (e) {
+    const x = e.message === 'Stopped.' ? 'Stopped. Anything already moved stays where it is now.' : e.message; latest.at = 0; finish(r, { failed: x });
+    if (e instanceof SignInError) { tok = null; keepToken(); jobs.filter(r => r.phase !== 'done').forEach(r => finish(r, { failed: x })); tell({ ended: true }); } else tell(TICK);
+  }
+}
+function equip(j) {
+  if (!live()) return status({ error: 'Sign in with Bungie to change your gear.' });
+  const r = { id: ++made, name: String(j?.name || 'Build').slice(0, 80), phase: 'queued', text: 'Waiting for the last change to finish', done: { moved: 0, equipped: 0, set: 0 }, problems: [], notes: [], job: j, stop: false, until: Date.now() + GIVE_UP };
+  jobs = [...jobs.filter(x => x.phase !== 'done').concat(jobs.filter(x => x.phase === 'done').slice(-6)), r].sort((a, b) => a.id - b.id);
+  setImmediate(work);
+  return status({ started: r.id });
+}
+function stopEquip(id) {
+  jobs.filter(r => r.phase !== 'done' && (id == null || r.id === id)).forEach(r => { r.stop = true; if (r.phase !== 'working') finish(r, { failed: 'Stopped. Anything already moved stays where it is now.' }); });
   return status();
 }
 async function callback(url) {
@@ -122,14 +153,16 @@ const handlers = {
     if (base) fs.writeFileSync(file('test-authorize.txt'), url); else await shell.openExternal(url);
     return status();
   },
-  signOut() { tok = null; pending = null; keepToken(); return status(); },
+  signOut() { stopEquip(); tok = null; latest = { at: 0 }; pending = null; keepToken(); return status(); },
   sync,
   async inventory() {
-    if (!live()) return status({ error: 'Sign in with Bungie to equip a build.' });
-    try { const S = await readAll(); readAt = { S, at: Date.now() }; return status({ inventory: forPage(S) }); } catch (e) { return lost(e); }
+    if (!live()) return status({ error: 'Sign in with Bungie to see your gear.' });
+    // Bungie's own answer can lag behind a change made a moment ago, so trust ours until it catches up
+    if (latest.S && latest.at && (working || Date.now() - changedAt < 5000)) return status({ inventory: forPage(latest.S, hashes) });
+    try { const { inventory } = await readAll(); return status({ inventory }); } catch (e) { return lost(e); }
   },
   equip,
-  stopEquip: () => { stop = true; return status(); },
+  stopEquip,
   restart: () => { if (update) updater().quitAndInstall(true, true); },
 };
 
@@ -180,7 +213,7 @@ else {
     });
     for (const [n, f] of Object.entries(handlers))
       ipcMain.handle('pc:' + n, (e, ...a) => { if (!e.senderFrame?.url.startsWith('app://mainframe/')) throw new Error('blocked'); return f(...a); });
-    loadToken(); open(); watchUpdates(); setInterval(look, EVERY);
+    loadToken(); open(); watchUpdates(); setInterval(look, EVERY); setInterval(work, base ? 500 : 5000);
     const l = early || linkIn(process.argv); if (l) win.webContents.once('did-finish-load', () => callback(l));
   });
 }

@@ -7,10 +7,11 @@ const POSTMASTER = 215593132, FULL = 10;
 class InActivity extends Error {}
 
 // Bungie's profile answer, as one list of items that knows where each one is
+const STAT = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218]; // Weapons, Health, Class, Grenade, Super, Melee
 function readState(me, p, H) {
   const c = p.itemComponents || {}, data = (k, id) => c[k]?.data?.[id];
-  const chars = Object.values(p.characters?.data || {}).map(x => ({ id: x.characterId, c: x.classType, light: x.light, at: Date.parse(x.dateLastPlayed) || 0 })).sort((a, b) => b.at - a.at);
-  const items = new Map(), STAT = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
+  const chars = Object.values(p.characters?.data || {}).map(x => ({ id: x.characterId, c: x.classType, light: x.light, st: STAT.map(k => x.stats?.[k] || 0), at: Date.parse(x.dateLastPlayed) || 0 })).sort((a, b) => b.at - a.at);
+  const items = new Map();
   const add = (loc, eq) => i => {
     const h = String(i.itemHash), code = H.i[h], sub = H.sub[h], id = i.itemInstanceId;
     if (!id || (code == null && !sub)) return;
@@ -30,15 +31,16 @@ function readState(me, p, H) {
   return { me, chars, items, open };
 }
 // What the page needs to choose pieces
-const forPage = S => ({ chars: S.chars, items: [...S.items.values()].filter(i => !i.sub).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light,
+const forPage = (S, H) => ({ chars: S.chars.map(c => { const o = S.open[c.id] || {}, n = f => new Set(Object.keys(o).filter(h => H.plug[h] && f(o[h])).map(h => H.plug[h][0])), yes = n(x => x); return { ...c, shut: [...n(x => !x)].filter(x => !yes.has(x)) }; }),
+  subs: [...S.items.values()].filter(i => i.sub && !i.post).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, sockets: i.sockets })), items: [...S.items.values()].filter(i => !i.sub).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light,
   plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
 
 async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
-  const char = S.chars.find(c => c.id === job.char), problems = [], done = { moved: 0, equipped: 0, set: 0 };
+  const char = S.chars.find(c => c.id === job.char) || (job.moves && S.chars[0]), problems = [], notes = [], done = { moved: 0, equipped: 0, set: 0 };
   if (!char) throw new Error('That character is no longer on this account.');
   const name = i => i.sub ? `your ${CLASS[i.c]} subclass` : H.n[i.h] || 'that piece', owner = id => CLASS[S.chars.find(c => c.id === id)?.c] || 'character';
-  const want = job.items.map(id => S.items.get(id)).filter(Boolean), wanted = new Set(want.map(i => i.id));
-  if (want.length < job.items.length) problems.push('A piece you picked isn’t on your account any more, so it was skipped.');
+  const want = (job.items || []).map(id => S.items.get(id)).filter(Boolean), moves = (job.moves || []).map(m => ({ i: S.items.get(m.id), to: m.to })).filter(m => m.i && (m.to === 'vault' || S.chars.some(c => c.id === m.to))), wanted = new Set([...want, ...moves.map(m => m.i)].map(i => i.id));
+  if (want.length < (job.items || []).length || moves.length < (job.moves || []).length) problems.push('A piece you picked isn’t on your account any more, so it was skipped.');
 
   // One change at a time, a little apart, and wait when Bungie asks for it
   async function act(path, body, gap = 120) {
@@ -69,24 +71,30 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
     if (!out) throw new Error('there’s no room for it on that character');
     say(`Making room: ${name(out)} to the vault`); await transfer(out, true, cid);
   }
+  // Something ordinary to wear in a slot instead: from that character if it can be, otherwise from the vault
+  async function spare(cid, slot) {
+    const cls = S.chars.find(c => c.id === cid)?.c, fits = o => !o.eq && !o.x && !o.fixed && !wanted.has(o.id) && (slot < 3 || o.c === cls), top = l => l.filter(fits).sort((a, b) => b.light - a.light)[0];
+    let o = top(at(cid, slot));
+    if (!o) { o = top(at('vault', slot)); if (!o) throw new Error(`your ${owner(cid)} has nothing else to wear in that slot`); await room(cid, slot); await transfer(o, false, cid); }
+    return o;
+  }
   // A piece worn by another character has to be swapped for something else first
   async function takeOff(i) {
-    const cid = i.loc, cls = S.chars.find(c => c.id === cid)?.c, fits = o => o !== i && o.slot === i.slot && !o.x && !o.post && !wanted.has(o.id) && (o.slot < 3 || o.c === cls);
-    let o = at(cid, i.slot).find(o => !o.eq && fits(o));
-    if (!o) { o = at('vault', i.slot).filter(fits).sort((a, b) => b.light - a.light)[0]; if (!o) throw new Error(`your ${owner(cid)} has nothing else to wear in that slot`); await room(cid, i.slot); await transfer(o, false, cid); }
+    const cid = i.loc, o = await spare(cid, i.slot);
     await act('/Destiny2/Actions/Items/EquipItem/', { itemId: o.id, characterId: cid }); i.eq = false; o.eq = true;
   }
-  async function bring(i) {
+  async function bring(i, to = char.id) {
     if (i.post) { await room(i.loc, i.slot); say(`Collecting ${name(i)} from the Postmaster`); await act('/Destiny2/Actions/Items/PullFromPostmaster/', { itemReferenceHash: +i.h, stackSize: 1, itemId: i.id, characterId: i.loc }); i.post = false; done.moved++; }
-    if (i.loc === char.id) return;
-    say(`Moving ${name(i)} from ${i.loc === 'vault' ? 'the vault' : `your ${owner(i.loc)}`}`);
+    if (i.loc === to) return;
+    say(`Moving ${name(i)} from ${i.loc === 'vault' ? 'the vault' : `your ${owner(i.loc)}`} to ${to === 'vault' ? 'the vault' : `your ${owner(to)}`}`);
     if (i.loc !== 'vault') { if (i.eq) await takeOff(i); await transfer(i, true, i.loc); }
-    await room(char.id, i.slot); await transfer(i, false, char.id); done.moved++;
+    if (to !== 'vault') { await room(to, i.slot); await transfer(i, false, to); }
+    done.moved++;
   }
   const guard = async (what, f) => { try { await f(); return true; } catch (e) { if (e instanceof SignInError || e instanceof InActivity || e.message === 'Stopped.') throw e; problems.push(`${what}: ${e.message}.`.replace(/\.\.$/, '.')); return false; } };
 
-  for (const i of want) {
-    try { await guard(name(i), () => bring(i)); }
+  for (const { i, to } of [...moves, ...want.map(i => ({ i, to: char.id }))]) {
+    try { await guard(name(i), () => bring(i, to)); }
     catch (e) { if (!(e instanceof InActivity)) throw e; problems.push(`${name(i)}: your ${owner(i.loc)} is wearing it, and Bungie wouldn’t take it off just now.`); }
   }
   const sub = job.sub && [...S.items.values()].find(i => i.sub && i.loc === char.id && i.sub[1] === job.sub.e);
@@ -95,6 +103,11 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
   try {
     // exotics go last, so the old one is off before the new one goes on
     const put = [sub, ...want.filter(i => i.loc === char.id).sort((a, b) => a.x - b.x)].filter(i => i && !i.eq);
+    // Only one exotic gun and one exotic armour piece can be worn, so the old one makes way
+    for (const i of put.filter(i => i.x)) {
+      const old = [...S.items.values()].find(o => o.loc === char.id && o.eq && o.x && o.slot !== i.slot && (o.slot < 3) === (i.slot < 3) && !put.some(p => p.slot === o.slot && !p.sub));
+      if (old) await guard(name(i), async () => { const o = await spare(char.id, old.slot); put.unshift(o); notes.push(`${name(o)} replaced ${name(old)}, because only one exotic can be worn.`); });
+    }
     if (put.length) {
       say('Equipping your gear');
       const wear = i => { const o = i.sub ? [...S.items.values()].find(o => o.sub && o.loc === char.id && o.eq) : at(char.id, i.slot).find(o => o.eq); if (o) o.eq = false; i.eq = true; done.equipped++; };
@@ -119,7 +132,7 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
     if (sub?.eq) {
       const [cls, el, kinds] = sub.sub, mine = k => c => { const p = c.split('.'); return KIND[p[p.length - 1]] === k && p[1] === el && (p[0] === 'shared' || p[0] === CLASS[cls].toLowerCase()); };
       for (const k of ['super', 'class', 'melee', 'grenade']) {
-        const n = job.sub[k], idx = kinds.indexOf(k); if (!n || called(sub.sockets[idx]?.p) === n) continue;
+        const n = job.sub[k], idx = kinds.indexOf(k); if (!n || n === 'None' || called(sub.sockets[idx]?.p) === n) continue;
         say(`Setting ${n}`); await guard(n, () => insert(sub, idx, find(n, mine(k))));
       }
       for (const k of ['aspect', 'fragment']) {
@@ -156,7 +169,7 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       const d = o => cost(o.h) - cost(i.sockets[o.k].p); ops.sort((a, b) => d(a) - d(b));
       for (const o of ops) { say(`Setting mods on ${name(i)}`); await guard(`${o.n || 'A mod'} on ${name(i)}`, () => insert(i, o.k, o.h)); }
     }
-  } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems }; throw e; }
-  return { waiting: false, done, problems };
+  } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems, notes: [] }; throw e; }
+  return { waiting: false, done, problems, notes };
 }
 module.exports = { readState, forPage, run, InActivity };

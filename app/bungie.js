@@ -68,8 +68,7 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
   }
 
   // Everything on every character and in the vault, trimmed to what the app compares
-  async function gear(keys, tok) {
-    const { me: m, p } = await profile(keys, tok, '102,201,205,305,310');
+  function trim(m, p) {
     const sock = p.itemComponents?.sockets?.data || {}, re = p.itemComponents?.reusablePlugs?.data || {};
     const all = [...p.profileInventory.data.items,
       ...['characterInventories', 'characterEquipment'].flatMap(k => Object.values(p[k]?.data || {}).flatMap(c => c.items))];
@@ -82,6 +81,6 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
     });
     return { name: m.bungieGlobalDisplayName || m.displayName || 'Guardian', items, at: now() };
   }
-  return { authorizeUrl, readCallback, token, gear, profile, post };
+  return { authorizeUrl, readCallback, token, trim, profile, post };
 }
 module.exports = { makeClient, SignInError, REDIRECT };
