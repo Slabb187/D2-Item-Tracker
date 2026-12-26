@@ -48,15 +48,28 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
     return j.Response;
   }
 
-  // Everything on every character and in the vault, trimmed to what the app compares
-  async function gear(keys, tok) {
+  // Move, equip and socket changes. The caller reads ErrorCode itself, because some codes just mean wait or try in orbit
+  async function post(keys, tok, path, body) {
+    const { r, j } = await send(`${base}/Platform${path}`, { method: 'POST', headers: { 'X-API-Key': keys.apiKey, Authorization: `Bearer ${tok.access}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 401) throw new SignInError('Your Bungie sign-in ran out. Sign in again to carry on.');
+    if (typeof j?.ErrorCode !== 'number') throw new Error(`Bungie answered with a problem: error ${r.status}`);
+    return j;
+  }
+
+  async function profile(keys, tok, parts) {
     const me = await get(keys, tok, '/User/GetMembershipsForCurrentUser/');
     const l = me.destinyMemberships || [];
     if (!l.length) throw new Error('This Bungie account has no Destiny 2 characters. Did you sign in with the right one?');
     const m = l.find(x => x.membershipId === me.primaryMembershipId)
       || l.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || l[0];
-    const p = await get(keys, tok, `/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=102,201,205,305,310`);
+    const p = await get(keys, tok, `/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=${parts}`);
     if (!p.profileInventory?.data) throw new Error('Bungie didn’t share your vault. Check that the app’s permissions include reading your Destiny 2 vault and inventory.');
+    return { me: m, p };
+  }
+
+  // Everything on every character and in the vault, trimmed to what the app compares
+  async function gear(keys, tok) {
+    const { me: m, p } = await profile(keys, tok, '102,201,205,305,310');
     const sock = p.itemComponents?.sockets?.data || {}, re = p.itemComponents?.reusablePlugs?.data || {};
     const all = [...p.profileInventory.data.items,
       ...['characterInventories', 'characterEquipment'].flatMap(k => Object.values(p[k]?.data || {}).flatMap(c => c.items))];
@@ -65,10 +78,10 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
       (sock[id]?.sockets || []).forEach(s => s.plugHash && plugs.add(String(s.plugHash)));
       // A crafted gun lists every perk it could be reshaped to, so count only the ones on it now
       if (!crafted) Object.values(re[id]?.plugs || {}).flat().forEach(s => s.canInsert !== false && plugs.add(String(s.plugItemHash)));
-      return { h: String(i.itemHash), locked: !!(i.state & 1), crafted, plugs: [...plugs] };
+      return { id, h: String(i.itemHash), locked: !!(i.state & 1), crafted, plugs: [...plugs] };
     });
     return { name: m.bungieGlobalDisplayName || m.displayName || 'Guardian', items, at: now() };
   }
-  return { authorizeUrl, readCallback, token, gear };
+  return { authorizeUrl, readCallback, token, gear, profile, post };
 }
 module.exports = { makeClient, SignInError, REDIRECT };

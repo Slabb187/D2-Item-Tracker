@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && (cd app && npm ci) && mkdir -p shots
-      - name: Test sign-in against a stand-in for Bungie
+      - name: Test equipping against the game's rules
+        run: node test/equip.js
+      - name: Test the app against a stand-in for Bungie
         run: node test/run.js
       - name: Build the installer, and a newer one to update to
         run: |

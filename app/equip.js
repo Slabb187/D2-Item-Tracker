@@ -1,0 +1,162 @@
+// Puts a build on a character: moves the gear there, equips it, then sets the subclass, perks and armour mods.
+// Bungie's own rules apply: moving works anywhere, but equipping and changing sockets only works in orbit, a social space or offline.
+const { SignInError } = require('./bungie');
+const CLASS = ['Titan', 'Hunter', 'Warlock'], PLACE = new Set([1634, 1671]), SCOPE = new Set([2105, 2108]);
+const KIND = { supers: 'super', class_abilities: 'class', melee: 'melee', grenades: 'grenade', aspects: 'aspect', totems: 'aspect', fragments: 'fragment', trinkets: 'fragment', movement: 'jump' };
+const POSTMASTER = 215593132, FULL = 10;
+class InActivity extends Error {}
+
+// Bungie's profile answer, as one list of items that knows where each one is
+function readState(me, p, H) {
+  const c = p.itemComponents || {}, data = (k, id) => c[k]?.data?.[id];
+  const chars = Object.values(p.characters?.data || {}).map(x => ({ id: x.characterId, c: x.classType, light: x.light, at: Date.parse(x.dateLastPlayed) || 0 })).sort((a, b) => b.at - a.at);
+  const items = new Map(), STAT = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
+  const add = (loc, eq) => i => {
+    const h = String(i.itemHash), code = H.i[h], sub = H.sub[h], id = i.itemInstanceId;
+    if (!id || (code == null && !sub)) return;
+    const sockets = (data('sockets', id)?.sockets || []).map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false }));
+    const st = STAT.map(k => data('stats', id)?.stats?.[k]?.value || 0);
+    // Mods can be changed, so compare armour without them
+    sockets.forEach(s => H.plug[s.p]?.[1].startsWith('enhancements.') && H.plug[s.p][3]?.forEach((v, k) => { st[k] -= v; }));
+    const re = {}; for (const [k, l] of Object.entries(data('reusablePlugs', id)?.plugs || {})) re[k] = l.filter(x => x.canInsert !== false && x.enabled !== false).map(x => String(x.plugItemHash));
+    items.set(id, { id, h, sub: sub || null, slot: sub ? -1 : code & 7, x: !sub && !!(code & 8), c: sub ? sub[0] : code >> 4, loc, eq, post: i.bucketHash === POSTMASTER,
+      locked: !!(i.state & 1), crafted: !!(i.state & 8), fixed: i.transferStatus === 2, sockets, re, st, cap: data('instances', id)?.energy?.energyCapacity ?? null, light: data('instances', id)?.primaryStat?.value || 0 });
+  };
+  (p.profileInventory?.data?.items || []).forEach(add('vault', false));
+  for (const [k, eq] of [['characterInventories', false], ['characterEquipment', true]]) for (const [id, v] of Object.entries(p[k]?.data || {})) v.items.forEach(add(id, eq));
+  // Which abilities and mods are unlocked, by character
+  const open = {}, sets = (l, o) => Object.values(l || {}).flat().forEach(x => { const h = String(x.plugItemHash); o[h] = o[h] || x.enabled !== false; });
+  chars.forEach(x => { const o = open[x.id] = {}; sets(p.profilePlugSets?.data?.plugs, o); sets(p.characterPlugSets?.data?.[x.id]?.plugs, o); });
+  return { me, chars, items, open };
+}
+// What the page needs to choose pieces
+const forPage = S => ({ chars: S.chars, items: [...S.items.values()].filter(i => !i.sub).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light,
+  plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
+
+async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
+  const char = S.chars.find(c => c.id === job.char), problems = [], done = { moved: 0, equipped: 0, set: 0 };
+  if (!char) throw new Error('That character is no longer on this account.');
+  const name = i => i.sub ? `your ${CLASS[i.c]} subclass` : H.n[i.h] || 'that piece', owner = id => CLASS[S.chars.find(c => c.id === id)?.c] || 'character';
+  const want = job.items.map(id => S.items.get(id)).filter(Boolean), wanted = new Set(want.map(i => i.id));
+  if (want.length < job.items.length) problems.push('A piece you picked isn’t on your account any more, so it was skipped.');
+
+  // One change at a time, a little apart, and wait when Bungie asks for it
+  async function act(path, body, gap = 120) {
+    for (let n = 0; ; n++) {
+      if (stopped()) throw new Error('Stopped.');
+      const r = await post(path, { membershipType: S.me.membershipType, ...body });
+      await wait(gap);
+      if (r.ErrorCode === 1) return r.Response;
+      if (n < 3 && (r.ThrottleSeconds > 0 || [31, 35, 36, 37, 51, 54, 56, 57, 1672].includes(r.ErrorCode))) { await wait(Math.min(30, Math.max(2, r.ThrottleSeconds || 0)) * 1000); continue; }
+      if (SCOPE.has(r.ErrorCode)) throw new SignInError('Bungie hasn’t given this app permission to move and equip gear. Sign out, sign in again and allow it.');
+      if (r.ErrorCode === 5) throw new Error('Bungie has turned the Destiny service off for maintenance. Try again later.');
+      if (PLACE.has(r.ErrorCode)) throw new InActivity();
+      throw Object.assign(new Error(r.ErrorCode === 1642 ? 'there’s no room for it' : r.Message || 'Bungie refused'), { code: r.ErrorCode });
+    }
+  }
+  const at = (loc, slot) => [...S.items.values()].filter(i => i.loc === loc && i.slot === slot && !i.post && !i.sub);
+  async function transfer(i, toVault, cid) {
+    if (i.fixed && !i.eq) throw new Error('it can’t be moved');
+    const twin = [...S.items.values()].some(o => o !== i && o.h === i.h && o.locked !== i.locked);
+    await act('/Destiny2/Actions/Items/TransferItem/', { itemReferenceHash: +i.h, stackSize: 1, transferToVault: toVault, itemId: i.id, characterId: cid });
+    i.loc = toVault ? 'vault' : cid; i.eq = false;
+    // Bungie can copy a twin's lock onto a moved piece, so put back a lock that must not be lost
+    if (twin && i.locked) await act('/Destiny2/Actions/Items/SetLockState/', { state: true, itemId: i.id, characterId: cid }).catch(e => { if (e instanceof SignInError) throw e; });
+  }
+  async function room(cid, slot) {
+    const l = at(cid, slot); if (l.length < FULL) return;
+    const out = l.filter(i => !i.eq && !wanted.has(i.id) && !i.fixed).sort((a, b) => a.x - b.x || a.light - b.light)[0];
+    if (!out) throw new Error('there’s no room for it on that character');
+    say(`Making room: ${name(out)} to the vault`); await transfer(out, true, cid);
+  }
+  // A piece worn by another character has to be swapped for something else first
+  async function takeOff(i) {
+    const cid = i.loc, cls = S.chars.find(c => c.id === cid)?.c, fits = o => o !== i && o.slot === i.slot && !o.x && !o.post && !wanted.has(o.id) && (o.slot < 3 || o.c === cls);
+    let o = at(cid, i.slot).find(o => !o.eq && fits(o));
+    if (!o) { o = at('vault', i.slot).filter(fits).sort((a, b) => b.light - a.light)[0]; if (!o) throw new Error(`your ${owner(cid)} has nothing else to wear in that slot`); await room(cid, i.slot); await transfer(o, false, cid); }
+    await act('/Destiny2/Actions/Items/EquipItem/', { itemId: o.id, characterId: cid }); i.eq = false; o.eq = true;
+  }
+  async function bring(i) {
+    if (i.post) { await room(i.loc, i.slot); say(`Collecting ${name(i)} from the Postmaster`); await act('/Destiny2/Actions/Items/PullFromPostmaster/', { itemReferenceHash: +i.h, stackSize: 1, itemId: i.id, characterId: i.loc }); i.post = false; done.moved++; }
+    if (i.loc === char.id) return;
+    say(`Moving ${name(i)} from ${i.loc === 'vault' ? 'the vault' : `your ${owner(i.loc)}`}`);
+    if (i.loc !== 'vault') { if (i.eq) await takeOff(i); await transfer(i, true, i.loc); }
+    await room(char.id, i.slot); await transfer(i, false, char.id); done.moved++;
+  }
+  const guard = async (what, f) => { try { await f(); return true; } catch (e) { if (e instanceof SignInError || e instanceof InActivity || e.message === 'Stopped.') throw e; problems.push(`${what}: ${e.message}.`.replace(/\.\.$/, '.')); return false; } };
+
+  for (const i of want) {
+    try { await guard(name(i), () => bring(i)); }
+    catch (e) { if (!(e instanceof InActivity)) throw e; problems.push(`${name(i)}: your ${owner(i.loc)} is wearing it, and Bungie wouldn’t take it off just now.`); }
+  }
+  const sub = job.sub && [...S.items.values()].find(i => i.sub && i.loc === char.id && i.sub[1] === job.sub.e);
+  if (job.sub && !sub) problems.push('That subclass isn’t unlocked on this character.');
+
+  try {
+    // exotics go last, so the old one is off before the new one goes on
+    const put = [sub, ...want.filter(i => i.loc === char.id).sort((a, b) => a.x - b.x)].filter(i => i && !i.eq);
+    if (put.length) {
+      say('Equipping your gear');
+      const wear = i => { const o = i.sub ? [...S.items.values()].find(o => o.sub && o.loc === char.id && o.eq) : at(char.id, i.slot).find(o => o.eq); if (o) o.eq = false; i.eq = true; done.equipped++; };
+      const r = await act('/Destiny2/Actions/Items/EquipItems/', { itemIds: put.map(i => i.id), characterId: char.id });
+      const code = Object.fromEntries((r?.equipResults || []).map(x => [x.itemInstanceId, x.equipStatus]));
+      const left = put.filter(i => { if (code[i.id] === 1) wear(i); return code[i.id] !== 1; });
+      if (left.length && left.every(i => PLACE.has(code[i.id]))) throw new InActivity();
+      for (const i of left) await guard(name(i), async () => { await act('/Destiny2/Actions/Items/EquipItem/', { itemId: i.id, characterId: char.id }); wear(i); });
+    }
+
+    async function insert(i, idx, h) {
+      try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: char.id }, 550);
+        const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = now.map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false })); else i.sockets[idx].p = String(h);
+      } catch (e) { if (e.code !== 1679) throw e; }
+      done.set++;
+    }
+    const open = S.open[char.id] || {}, plugs = Object.entries(H.plug), called = h => H.plug[h]?.[0];
+    // the unlocked version of a plug with this name, cheapest first
+    const find = (n, ok) => { const l = plugs.filter(([, p]) => p[0] === n && ok(p[1])).map(([h, p]) => [h, p[2]]).sort((a, b) => a[1] - b[1]), free = l.filter(x => open[x[0]] !== false);
+      if (!l.length) throw new Error('the game data doesn’t list it'); if (!free.length) throw new Error('you haven’t unlocked it'); return (free.find(x => open[x[0]]) || free[free.length - 1])[0]; };
+
+    if (sub?.eq) {
+      const [cls, el, kinds] = sub.sub, mine = k => c => { const p = c.split('.'); return KIND[p[p.length - 1]] === k && p[1] === el && (p[0] === 'shared' || p[0] === CLASS[cls].toLowerCase()); };
+      for (const k of ['super', 'class', 'melee', 'grenade']) {
+        const n = job.sub[k], idx = kinds.indexOf(k); if (!n || called(sub.sockets[idx]?.p) === n) continue;
+        say(`Setting ${n}`); await guard(n, () => insert(sub, idx, find(n, mine(k))));
+      }
+      for (const k of ['aspect', 'fragment']) {
+        const names = [...new Set((job.sub[k] || []).filter(Boolean))], free = () => kinds.map((x, i) => i).filter(i => kinds[i] === k && sub.sockets[i]?.on);
+        for (const n of names) {
+          if (free().some(i => called(sub.sockets[i].p) === n)) continue;
+          const idx = free().find(i => !names.includes(called(sub.sockets[i].p)));
+          if (idx == null) { problems.push(`${n}: your aspects don’t leave a slot for it.`); continue; }
+          say(`Setting ${n}`); await guard(n, () => insert(sub, idx, find(n, mine(k))));
+        }
+      }
+    }
+    for (const i of want.filter(i => i.eq && i.slot < 3 && !i.crafted)) {
+      const names = job.perks?.[i.id] || [];
+      for (const n of names) {
+        if (i.sockets.some(s => H.p[s.p] === n)) continue;
+        const e = Object.entries(i.re).find(([k, l]) => !names.includes(H.p[i.sockets[k]?.p]) && l.some(h => H.p[h] === n));
+        if (e) { say(`Choosing perks on ${name(i)}`); await guard(name(i), () => insert(i, +e[0], e[1].find(h => H.p[h] === n))); }
+      }
+    }
+    for (const i of want.filter(i => i.eq && i.slot > 2)) {
+      const names = (job.mods?.[i.slot - 3] || []).filter(Boolean); if (!names.length) continue;
+      const cost = h => H.plug[h]?.[2] || 0, ours = i.sockets.map((s, k) => k).filter(k => H.plug[i.sockets[k].p]?.[1].startsWith('enhancements.v2_')), kept = new Set(), ops = [], todo = [];
+      for (const n of names) { const k = ours.find(k => !kept.has(k) && called(i.sockets[k].p) === n); if (k != null) kept.add(k); else todo.push(n); }
+      for (const n of todo) await guard(`${n} on ${name(i)}`, async () => {
+        const h = find(n, c => ours.some(k => H.plug[i.sockets[k].p][1] === c)), l = ours.filter(k => !kept.has(k) && H.plug[i.sockets[k].p][1] === H.plug[h][1]), k = l.find(k => !cost(i.sockets[k].p)) ?? l[0];
+        if (k == null) throw new Error('there’s no free mod slot'); kept.add(k); ops.push({ k, h, n });
+      });
+      if (!ops.length) continue;
+      // Stay inside the armour's energy: clear mods the build doesn't use, then leave out what still doesn't fit
+      const cap = i.cap ?? 10, after = () => ours.reduce((s, k) => s + cost(ops.find(o => o.k === k)?.h ?? i.sockets[k].p), 0);
+      for (const k of ours.filter(k => !kept.has(k) && cost(i.sockets[k].p)).sort((a, b) => cost(i.sockets[b].p) - cost(i.sockets[a].p))) { if (after() <= cap) break; ops.push({ k, h: H.empty[H.plug[i.sockets[k].p][1]] }); }
+      while (after() > cap) { const at = ops.map(o => !!o.n).lastIndexOf(true); if (at < 0) break; problems.push(`${ops[at].n} on ${name(i)}: the armour doesn’t have enough energy.`); ops.splice(at, 1); }
+      const d = o => cost(o.h) - cost(i.sockets[o.k].p); ops.sort((a, b) => d(a) - d(b));
+      for (const o of ops) { say(`Setting mods on ${name(i)}`); await guard(`${o.n || 'A mod'} on ${name(i)}`, () => insert(i, o.k, o.h)); }
+    }
+  } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems }; throw e; }
+  return { waiting: false, done, problems };
+}
+module.exports = { readState, forPage, run, InActivity };

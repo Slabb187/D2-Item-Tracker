@@ -4,7 +4,9 @@ A Destiny 2 app for Windows: every gun and armour set, the rolls worth keeping, 
 
 **[Download the installer](../../releases/latest/download/D2-Mainframe-Setup.exe)**, then open it. No admin rights needed. Windows may warn about an unknown publisher, because the app isn't signed with a paid certificate.
 
-- You sign in on Bungie's own website. The app never sees your password, and it only reads your gear.
+- You sign in on Bungie's own website. The app never sees your password.
+- **Equip** on any build brings the gear from your vault and other characters and puts it on. The app only changes anything when you press it, and it can't dismantle or delete.
+- New drops show up within about a minute while the app is open, with a keep or dismantle verdict.
 - Your gear list and builds stay on your PC.
 - The app updates itself from this page.
 

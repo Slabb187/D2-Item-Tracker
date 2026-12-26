@@ -5,10 +5,11 @@ const J = f => JSON.parse(fs.readFileSync(path.join(app, 'site', f + '.json')));
 const W = J('weapons'), P = J('perks'), H = J('hashes'), X = J('exotics'), SETS = J('sets');
 const plug = n => Object.keys(H.p).find(k => H.p[k] === n.toLowerCase());
 const gun = W.find(w => w.n === 'Gridskipper' && !w.old), best = gun.R[0][1].map(i => plug(P[i].n)), other = gun.p.map((c, i) => plug(P[c.find(k => k !== gun.R[0][1][i]) ?? c[0]].n));
-const sockets = {}, plugs = {}; let n = 0;
-const item = (h, s, state = 0, r) => { const id = 'i' + ++n; sockets[id] = { sockets: s.map(plugHash => ({ plugHash: +plugHash })) }; if (r) plugs[id] = { plugs: { 3: r.map(p => ({ plugItemHash: +p, canInsert: true })) } }; return { itemHash: +h, itemInstanceId: id, state }; };
+const world = require('./world'), kit = world.kit(H);
+const item = (h, s, state = 0, r) => kit.mk(h, 'vault', { sockets: (H.i[h] & 7) > 2 ? kit.mk(h, 'vault').sockets : s, locked: !!(state & 1), crafted: !!(state & 8), re: r ? { 3: r } : {} });
 const ex = X.find(x => x.c === 'Titan'), setp = SETS[0].p[0];
-const vault = [item(gun.h, best, 1), item(gun.h, other), item(gun.h, other, 8, best), item(ex.h, []), item(setp.h, []), item(999, []), { itemHash: 5 }];
+const vault = [item(gun.h, best, 1), item(gun.h, other), item(gun.h, other, 8, best), item(ex.h, []), item(setp.h, []), { id: '999', h: '999', loc: 'vault', sockets: [] }];
+const G = world(H, { chars: kit.chars, items: [...vault, item(W.find(w => w.x).h, [])] });
 let mode = 'ok', posts = [];
 const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
   const out = (c, o) => { r.writeHead(c, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
@@ -17,8 +18,9 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   if (mode === 'expired') return out(401, {}); if (mode === 'down') return out(503, { ErrorCode: 5 });
   assert.equal(q.headers.authorization, 'Bearer SECRETTOKEN');
   if (q.url.includes('GetMemberships')) return out(200, { ErrorCode: 1, Response: { primaryMembershipId: '2', destinyMemberships: [{ membershipId: '1', membershipType: 1 }, { membershipId: '2', membershipType: 3, bungieGlobalDisplayName: '<b>Tester</b>' }] } });
+  if (q.method === 'POST') { const [ErrorCode, Response, ThrottleSeconds = 0] = G.act(q.url.replace('/Platform', ''), JSON.parse(b)); return out(ErrorCode === 1 ? 200 : 500, { ErrorCode, Response, ThrottleSeconds, Message: 'code ' + ErrorCode }); }
   assert(q.url.startsWith('/Platform/Destiny2/3/Profile/2/'));
-  out(200, { ErrorCode: 1, Response: { profileInventory: { data: { items: vault } }, characterInventories: { data: {} }, characterEquipment: { data: { c: { items: [item(W.find(w => w.x).h, [])] } } }, itemComponents: { sockets: { data: sockets }, reusablePlugs: { data: plugs } } } });
+  out(200, { ErrorCode: 1, Response: G.profile() });
 }); });
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -48,13 +50,27 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   const own = await inv(), scores = await p.$$eval('[data-act=mine]', (l, h) => l.filter(x => x.dataset.h === h).map(x => +x.querySelector('.src').textContent.match(/\((\d+)\)/)[1]), gun.h);
   console.log(own, scores); assert.equal(own.w.length, 4); assert.deepEqual(own.a.map(String).sort(), [ex.h, setp.h].map(String).sort()); assert.equal(scores.length, 3); assert(scores[0] > scores[1]); assert.equal(scores[1], scores[2], 'crafted gun must not count unlocked perks');
   assert(!(await p.evaluate(() => JSON.stringify(localStorage))).includes('SECRETTOKEN')); assert.equal(await p.evaluate(() => typeof require + typeof process), 'undefinedundefined');
+  // live updates: a gun lands in the vault and shows up by itself, with a verdict
+  G.items.set('drop1', { ...item(gun.h, best), id: 'drop1' }); await p.waitForSelector('#drop:has-text("Gridskipper")', { timeout: 15000 }); await p.waitForSelector('text=New since you opened the app'); await shot('drop'); await p.click('[data-pc=hush]'); assert(!await p.$('#drop')); G.items.delete('drop1');
+  // Equip a starter build with everything it wants spread around the account
+  const pre = J('presets').findIndex(x => x.c === 'Titan' && x.set && x.sc === 4), B = J('presets')[pre], cls = 'c0', eg = [];
+  const put = (h, loc, o) => { const i = kit.mk(String(h), loc, o); G.items.set(i.id, i); eg.push(i); return i; };
+  kit.base().forEach(i => G.items.set(i.id, i));
+  const xa = X.find(x => x.n === B.xa && x.c === 'Titan'), xw = W.find(w => w.x && w.n === B.xw); put(xa.h, 'vault'); put(xw.h, 'c1');
+  const st = SETS.find(s => s.n === B.set).p.filter(q => q.c === 'Titan' && (H.i[q.h] & 7) !== (H.i[xa.h] & 7)); st.forEach((q, k) => put(q.h, k ? 'vault' : 'c2'));
+  await p.evaluate(() => { location.hash = 'builds'; }); await p.waitForSelector('[data-pc=equip]'); await p.click(`[data-pc=equip][data-k=p][data-v="${pre}"]`); await p.waitForSelector('[data-pc=wear]'); await shot('equip');
+  G.activity = true; G.playing = cls; await p.click('[data-pc=wear]'); await p.waitForSelector('text=in an activity', { timeout: 30000 }); await shot('equip-activity'); assert(eg.every(i => i.loc === cls), 'everything moves during an activity');
+  G.activity = false; await p.waitForSelector('.eq .pcok', { timeout: 30000 }); await shot('equip-done'); console.log(await p.textContent('.eq')); assert(eg.every(i => i.eq), 'and goes on by itself in orbit');
+  const sc = [...G.items.values()].find(i => i.sub && i.loc === cls && i.eq).sockets.map(h => H.plug[h]?.[0]); assert([B.super, B.melee, B.gren, ...B.asp].every(x => sc.includes(x)));
+  await p.click('[data-pc=shut]'); await p.click('[data-act=use]'); await p.waitForSelector('#main [data-pc=equip]'); await p.click('[data-act=saveb]'); await p.evaluate(() => { location.hash = 'builds'; }); await p.click('[data-pc=equip][data-k=s]'); await p.waitForSelector('[data-pc=wear]'); G.scope = false; await p.click('[data-pc=wear]'); await p.waitForSelector('text=hasn’t given this app permission', { timeout: 30000 }); G.scope = true; await shot('equip-scope'); await p.click('[data-pc=shut]');
+  await p.evaluate(() => { location.hash = 'gear'; }); { const q = await start(); await link(`d2mainframe://signin/?code=good&state=${q.get('state')}`); await p.waitForSelector('[data-pc=sync]', { timeout: 15000 }); }
   mode = 'down'; await p.click('[data-pc=sync]'); await p.waitForSelector('text=maintenance');
-  mode = 'expired'; await p.click('[data-pc=sync]'); await p.waitForSelector('text=ran out'); assert.equal((await inv()).w.length, 4, 'gear stays after sign-in ends');
+  mode = 'expired'; await p.waitForSelector('text=ran out'); assert.equal((await inv()).w.length > 4, true, 'gear stays after sign-in ends');
   await p.click('[data-act=gv][data-v=wish]'); await p.waitForSelector('[data-act=wishsave]');
   const [dl] = await Promise.all([e.evaluate(({ session }) => new Promise(r => session.defaultSession.once('will-download', (_e, i) => { i.cancel(); r(i.getFilename()); }))), p.waitForTimeout(200).then(() => p.click('[data-act=wishsave][data-v=mine]'))]); assert.equal(dl, 'dim-what-i-want.txt');
   for (const h of ['weapons', 'armour', 'builds', 'farm', 'activity', 'act-3', 'about', 'gun-' + gun.h]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(400); assert(!/undefined|NaN|\[object/.test(await text()), h); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h + ' overflows'); if (h === 'weapons') await shot('weapons'); }
   assert(await p.evaluate(() => document.fonts.check('16px Archivo')));
   await e.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(420, 800)); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
-  await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.equal((await inv()).w.length, 4, 'gear survives a restart'); await e.close();
+  await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.equal((await inv()).w.length > 4, true, 'gear survives a restart'); await e.close();
   srv.close(); console.log('page errors', errs); assert.equal(errs.length, 0); console.log('ALL PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });
