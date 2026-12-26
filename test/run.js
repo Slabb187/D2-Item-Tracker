@@ -7,7 +7,7 @@ const plug = n => Object.keys(H.p).find(k => H.p[k] === n.toLowerCase());
 const gun = W.find(w => w.n === 'Gridskipper' && !w.old), best = gun.R[0][1].map(i => plug(P[i].n)), other = gun.p.map((c, i) => plug(P[c.find(k => k !== gun.R[0][1][i]) ?? c[0]].n));
 const world = require('./world'), kit = world.kit(H);
 const item = (h, s, state = 0, r) => kit.mk(h, 'vault', { sockets: (H.i[h] & 7) > 2 ? kit.mk(h, 'vault').sockets : s, locked: !!(state & 1), crafted: !!(state & 8), re: r ? { 3: r } : {} });
-const ex = X.find(x => x.c === 'Titan'), setp = SETS[0].p[0];
+const xgun = W.find(w => w.x), TODAY = J('today'), ex = X.find(x => x.c === 'Titan'), setp = SETS[0].p[0];
 const vault = [item(gun.h, best, 1), item(gun.h, other), item(gun.h, other, 8, best), item(ex.h, []), item(setp.h, []), { id: '999', h: '999', loc: 'vault', sockets: [] }];
 const G = world(H, { chars: kit.chars, items: [...vault, item(W.find(w => w.x).h, [])] });
 let mode = 'ok', posts = [];
@@ -16,11 +16,16 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   assert.equal(q.headers['x-api-key'], 'a'.repeat(32)); assert(!q.headers.origin);
   if (q.url.includes('oauth/token')) { posts.push(b); return b.includes('code=good') ? out(200, { access_token: 'SECRETTOKEN', expires_in: 3600 }) : out(400, { error_description: 'AuthorizationCodeInvalid' }); }
   if (mode === 'expired') return out(401, {}); if (mode === 'down') return out(503, { ErrorCode: 5 });
+  // Xûr's stock is public; what the other vendors sell comes with the sign-in, with rolls
+  const sell = (h, x = {}) => ({ itemHash: +h, saleStatus: 0, costs: [{ itemHash: 3467984096, quantity: 1 }], ...x }), V = l => ({ vendors: { data: Object.fromEntries(l.map(([h]) => [h, { vendorHash: +h, nextRefreshDate: new Date(Date.now() + 2 * 864e5).toISOString(), enabled: true }])) }, sales: { data: Object.fromEntries(l.map(([h, s]) => [h, { saleItems: s }])) } });
+  if (q.url.startsWith('/Platform/Destiny2/Vendors/')) { assert(!q.headers.authorization); return out(200, { ErrorCode: 1, Response: V([['2190858386', { 16: sell(ex.h), 20: sell(xgun.h), 144: sell(1) }]]) }); }
   assert.equal(q.headers.authorization, 'Bearer SECRETTOKEN');
+  if (/\/Character\/c\d\/Vendors\//.test(q.url)) { const r = V([['672118013', { 1: sell(gun.h), 2: sell(gun.h), 3: sell(gun.h, { saleStatus: 8192 }) }], ['3751514131', { 5: sell(gun.h) }]]), so = l => ({ sockets: l.map(p => ({ plugHash: +p, isEnabled: true })) });
+    r.itemComponents = { 672118013: { sockets: { data: { 1: so(other), 2: so(best), 3: so(best) } } }, 3751514131: { sockets: { data: { 5: so(other) } }, reusablePlugs: { data: { 5: { plugs: { 3: [{ plugItemHash: +best[3] }] } } } } } }; return out(200, { ErrorCode: 1, Response: r }); }
   if (q.url.includes('GetMemberships')) return out(200, { ErrorCode: 1, Response: { primaryMembershipId: '2', destinyMemberships: [{ membershipId: '1', membershipType: 1 }, { membershipId: '2', membershipType: 3, bungieGlobalDisplayName: '<b>Tester</b>' }] } });
   if (q.method === 'POST') { const [ErrorCode, Response, ThrottleSeconds = 0] = G.act(q.url.replace('/Platform', ''), JSON.parse(b)); return out(ErrorCode === 1 ? 200 : 500, { ErrorCode, Response, ThrottleSeconds, Message: 'code ' + ErrorCode }); }
   assert(q.url.startsWith('/Platform/Destiny2/3/Profile/2/'));
-  out(200, { ErrorCode: 1, Response: G.profile() });
+  out(200, { ErrorCode: 1, Response: { ...G.profile(), characterActivities: { data: { c0: { availableActivities: [{ activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Dual Destiny'), isFocusedActivity: true }, { activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Relic') }] } } } } });
 }); });
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -37,7 +42,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
     await p.fill('[name=apiKey]', 'nope'); await p.fill('[name=clientId]', '123'); await p.click('#pckeys .go'); await p.waitForSelector('.pcerr');
     await p.fill('[name=apiKey]', 'a'.repeat(32)); await p.click('#pckeys .go');
   }
-  await p.waitForSelector('[data-pc=in]'); await shot('signin');
+  await p.waitForSelector('[data-pc=in]'); await shot('signin'); await p.click('[data-pc=skip]'); await p.waitForSelector('.hb a'); await p.waitForTimeout(500); await shot('home-out'); assert.equal(await p.$$eval('.hb a', l => l.length), 7); assert((await text()).includes('sign in to see it')); assert(!/undefined|NaN|\[object/.test(await text())); await p.click('#acct'); await p.waitForSelector('[data-pc=in]');
   await link('d2mainframe://signin/?code=good&state=forged'); await p.waitForSelector('text=didn’t start from this app'); assert.equal(posts.length, 0);
   let s = await start(); assert.equal(s.get('response_type'), 'code'); assert(!s.has('scope')); await shot('waiting');
   await link(`d2mainframe://signin?code=bad&state=${s.get('state')}`); await p.waitForSelector('text=Bungie refused the sign-in');
@@ -52,6 +57,10 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   assert(!(await p.evaluate(() => JSON.stringify(localStorage))).includes('SECRETTOKEN')); assert.equal(await p.evaluate(() => typeof require + typeof process), 'undefinedundefined');
   // live updates: a gun lands in the vault and shows up by itself, with a verdict
   G.items.set('drop1', { ...item(gun.h, best), id: 'drop1' }); await p.waitForSelector('#drop:has-text("Gridskipper")', { timeout: 15000 }); await p.waitForSelector('text=New since you opened the app'); await shot('drop'); await p.click('[data-pc=hush]'); assert(!await p.$('#drop')); G.items.delete('drop1');
+  // the home page: Xûr while he's here, the best roll at each vendor, and what the Portal features
+  await p.evaluate(() => { location.hash = 'home'; }); await p.waitForSelector('.vc', { timeout: 15000 }); await shot('home'); const home = await text(), now = new Date(), wd = (now.getUTCDay() + 7 - 5) % 7 + (now.getUTCHours() - 17) / 24, here = wd >= 0 && wd < 4; console.log("Xur's days:", here);
+  assert(!/undefined|NaN|\[object/.test(home)); assert.equal(await p.$$eval('.vc', l => l.length), 1); const card = await p.textContent('.vc'); assert(/Banshee-44/.test(card) && /1 more gun/.test(card) && /1 Exotic Cipher/.test(card), card); assert(card.indexOf('(100)') > 0 && card.indexOf('(100)') < card.indexOf('more gun'), 'best roll first'); assert(home.includes('Dual Destiny') && !home.includes('Relic'));
+  if (here) assert(home.includes(ex.n) && home.includes(xgun.n) && /You have one/.test(home) && /His best gun roll/.test(home)); else assert(/He’s away/.test(home));
   // Equip a starter build with everything it wants spread around the account
   const pre = J('presets').findIndex(x => x.c === 'Titan' && x.set && x.sc === 4), B = J('presets')[pre], cls = 'c0', eg = [];
   const put = (h, loc, o) => { const i = kit.mk(String(h), loc, o); G.items.set(i.id, i); eg.push(i); return i; };
@@ -93,9 +102,9 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   mode = 'expired'; await p.waitForSelector('text=ran out'); assert.equal((await inv()).w.length > 4, true, 'gear stays after sign-in ends');
   await p.click('[data-act=gv][data-v=wish]'); await p.waitForSelector('[data-act=wishsave]');
   const [dl] = await Promise.all([e.evaluate(({ session }) => new Promise(r => session.defaultSession.once('will-download', (_e, i) => { i.cancel(); r(i.getFilename()); }))), p.waitForTimeout(200).then(() => p.click('[data-act=wishsave][data-v=mine]'))]); assert.equal(dl, 'dim-what-i-want.txt');
-  for (const h of ['weapons', 'armour', 'builds', 'farm', 'activity', 'act-3', 'characters', 'about', 'gun-' + gun.h]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(400); assert(!/undefined|NaN|\[object/.test(await text()), h); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h + ' overflows'); if (h === 'weapons') await shot('weapons'); }
+  for (const h of ['home', 'weapons', 'armour', 'builds', 'farm', 'activity', 'act-3', 'characters', 'about', 'gun-' + gun.h]) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(400); assert(!/undefined|NaN|\[object/.test(await text()), h); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h + ' overflows'); if (h === 'weapons') await shot('weapons'); }
   assert(await p.evaluate(() => document.fonts.check('16px Archivo')));
-  await e.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(420, 800)); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); await p.evaluate(() => { location.hash = 'characters'; }); await p.waitForTimeout(300); await shot('narrow-characters'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'characters overflows'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
+  await e.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(420, 800)); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); await p.evaluate(() => { location.hash = 'characters'; }); await p.waitForTimeout(300); await shot('narrow-characters'); await p.evaluate(() => { location.hash = 'home'; }); await p.waitForTimeout(300); await shot('narrow-home'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'characters overflows'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
   await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.equal((await inv()).w.length > 4, true, 'gear survives a restart'); await e.close();
   srv.close(); console.log('page errors', errs); assert.equal(errs.length, 0); console.log('ALL PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

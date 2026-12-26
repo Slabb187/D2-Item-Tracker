@@ -13,11 +13,12 @@ def patch(t,old,new):
     if t.count(old)!=1:raise SystemExit(f'The web app changed: expected exactly one of {old!r}, found {t.count(old)}')
     return t.replace(old,new)
 js=rd('app.js')
-js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars()}[h]||weapons)()')
-js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters)$/.test(h);p.innerHTML')
+js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars(),home:()=>PC.home()}[h]||weapons)()')
+js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters|home)$/.test(h);p.innerHTML')
 js=patch(js,'data-id="${esc(id)}">Open and track</button>','data-id="${esc(id)}">Open and track</button>${PC.eq(\'s\',id)}')
 js=patch(js,'data-i="${D.presets.indexOf(p)}">Use this build</button>','data-i="${D.presets.indexOf(p)}">Use this build</button>${PC.eq(\'p\',D.presets.indexOf(p))}')
 js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}<button data-act="copyb">Copy as text</button>')
+js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
 js=patch(js,'data-act="newb">Make a build</button>','data-act="newb">Make a build</button><button data-pc="tolo">Copy my in-game loadouts</button>')
 js=patch(js,'Saved on this device only. Sign in to Claude to sync.','Saved on this PC.')
 js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.panel(n)+`<div class=\"pan\"><h3>${n?'Or update from DIM files'")
@@ -34,6 +35,8 @@ h=patch(h,'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" hre
 h=patch(h,'<a id="abt" href="#about">About</a>','<a id="abt" href="#about">About</a><a id="acct" href="#signin">Sign in</a>')
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
 h=patch(h,'<a href="#gear">','<a href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-8 8-8s8 3 8 8"/></svg>Characters</a>\n<a href="#gear">')
+h=patch(h,'<a href="#weapons">','<a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9"/></svg>Home</a>\n<a href="#weapons">')
+h=patch(h,'<h1>Roll library</h1>','<h1>D2 Mainframe</h1>')
 h=patch(h,'<title>Destiny 2 roll library</title>','<title>D2 Mainframe</title>')
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<link rel="stylesheet" href="font.css">',h)
 if n!=1:raise SystemExit('font link not found')
@@ -117,10 +120,25 @@ AP={k:[v['displayProperties']['name'],px(v['displayProperties'].get('icon')),re.
 AE=next(k for k,v in I.items() if cat(k)=='artifact_perks' and v['displayProperties'].get('name')=='Empty Artifact Mod')
 LO={'n':{k:v['name'] for k,v in DEF('LoadoutName').items() if v.get('name')},'i':{k:px(v['iconImagePath']) for k,v in DEF('LoadoutIcon').items() if v.get('iconImagePath')},'c':{k:px(v['colorImagePath']) for k,v in DEF('LoadoutColor').items() if v.get('colorImagePath')}}
 if len(ART)<7 or len(AP)<100 or not all(LO.values()):raise SystemExit('Artifacts or loadout names are missing from the game data')
+# home page: who sells guns, which vendor a sub-menu belongs to, what things cost, and activity names
+VD=DEF('Vendor');vn=lambda v:(v.get('displayProperties')or{}).get('name','');up={}
+for k,v in VD.items():
+    for x in v['itemList']:
+        p=((I.get(str(x['itemHash']))or{}).get('preview')or{}).get('previewVendorHash')
+        if p and str(p)!=k and vn(v):up.setdefault(str(p),k)
+XUR='2190858386';sells={k for k,v in VD.items() if vn(v) and any(str(x['itemHash']) in IT and IT[str(x['itemHash'])]&7<3 for x in v['itemList'])}|{XUR}
+if vn(VD.get(XUR,{}))!='Xûr':raise SystemExit('Xûr is missing from the game data')
+sells|={up[k] for k in sells if k in up}
+VN={k:[vn(VD[k]),px((VD[k]['displayProperties'].get('smallTransparentIcon') or VD[k]['displayProperties'].get('icon')) if k not in up else None),*([up[k]] if k in up else [])] for k in sells}
+CUR={str(c['itemHash']):I[str(c['itemHash'])]['displayProperties']['name'] for k in sells for x in VD[k]['itemList'] for c in x.get('currencies')or[] if str(c['itemHash']) in I}
+wr('today.json',json.dumps({'v':VN,'c':CUR,'a':{k:v['displayProperties']['name'] for k,v in DEF('Activity').items() if v['displayProperties'].get('name')}},separators=(',',':')))
+# a few exotics are sold as a stand-in item with the same name
+real={(NM[k],I[k].get('classType')):k for k in IT if IT[k]&8 and k in A}
+LOOK={k:real[n] for k,v in I.items() if k not in IT and v.get('itemType') in(0,2) and (v.get('inventory')or{}).get('tierType')==6 and (n:=(v['displayProperties'].get('name'),v.get('classType'))) in real}
 COLS=20;sheet=Image.new('RGBA',(COLS*64,-(-len(pix)//COLS)*64))
 with ThreadPoolExecutor(12) as ex:
     for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))
 sheet.save(os.path.join(out,'pc-pix.webp'),quality=82,method=6)
 print('artifacts',len(ART),'artifact perks',len(AP),'pictures',len(pix))
-wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'art':ART,'ap':AP,'ae':AE,'lo':LO},separators=(',',':')))
+wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
 print('weapon numbers',len(W),'armour numbers',len(A),'perk numbers',len(P))

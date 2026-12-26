@@ -41,7 +41,7 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
   }
 
   async function get(keys, tok, path) {
-    const { r, j } = await send(`${base}/Platform${path}`, { headers: { 'X-API-Key': keys.apiKey, Authorization: `Bearer ${tok.access}` } });
+    const { r, j } = await send(`${base}/Platform${path}`, { headers: { 'X-API-Key': keys.apiKey, ...(tok && { Authorization: `Bearer ${tok.access}` }) } });
     if (r.status === 401) throw new SignInError('Your Bungie sign-in ran out. Sign in again to update your gear.');
     if (j?.ErrorCode === 5) throw new Error('Bungie has turned the Destiny service off for maintenance. Try again later.');
     if (!r.ok || j?.ErrorCode !== 1) throw new Error(`Bungie answered with a problem: ${j?.Message || `error ${r.status}`}`);
@@ -81,6 +81,6 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
     });
     return { name: m.bungieGlobalDisplayName || m.displayName || 'Guardian', items, at: now() };
   }
-  return { authorizeUrl, readCallback, token, trim, profile, post };
+  return { authorizeUrl, readCallback, token, trim, profile, get, post };
 }
 module.exports = { makeClient, SignInError, REDIRECT };

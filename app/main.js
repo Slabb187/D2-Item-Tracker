@@ -49,11 +49,13 @@ async function sync() {
 
 const HASHES = path.join(SITE, 'hashes.json'), TICK = { tick: true };
 let hashes = null, latest = { at: 0 }, changedAt = 0;
+const loadHashes = () => hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
 // Reads everything on the account once, for both the gear lists and the Characters screen
 async function readAll(t = tok) {
-  hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
-  const { me, p } = await bungie.profile(keys(), t, '102,200,201,205,206,300,304,305,310');
+  loadHashes();
+  const { me, p } = await bungie.profile(keys(), t, '102,200,201,204,205,206,300,304,305,310');
   latest = { S: readState(me, p, hashes), at: Date.now() }; lastRead = latest.at;
+  latest.focus = [...new Set(Object.values(p.characterActivities?.data || {}).flatMap(c => c.availableActivities || []).filter(a => a.isFocusedActivity && a.isVisible !== false).map(a => String(a.activityHash)))];
   return { gear: bungie.trim(me, p), inventory: forPage(latest.S, hashes) };
 }
 function lost(e) { if (e instanceof SignInError) { tok = null; keepToken(); } return status({ error: e.message }); }
@@ -114,6 +116,33 @@ async function doJob(r, again) {
     if (e instanceof SignInError) { tok = null; keepToken(); jobs.filter(r => r.phase !== 'done').forEach(r => finish(r, { failed: x })); tell({ ended: true }); } else tell(TICK);
   }
 }
+// What's on sale: Xûr's stock is the same for everyone, the other vendors' depends on the account
+const XUR = '2190858386', HIDDEN = 64 | 1024 | 2048 | 8192, LOCKED = 4 | 8 | 16 | 32 | 256;
+let shop = { at: 0 };
+function stock(r) {
+  return Object.entries(r.sales?.data || {}).filter(([v]) => r.vendors?.data?.[v]?.enabled !== false).map(([v, s]) => {
+    const c = r.itemComponents?.[v] || {}, until = r.vendors?.data?.[v]?.nextRefreshDate;
+    return { h: v, until, items: Object.entries(s.saleItems || {}).filter(([, x]) => hashes.i[hashes.look[x.itemHash] || x.itemHash] != null && !(x.saleStatus & HIDDEN)).map(([k, x]) => ({ h: String(hashes.look[x.itemHash] || x.itemHash), ok: !(x.saleStatus & LOCKED), cost: (x.costs || []).map(y => [String(y.itemHash), y.quantity]),
+      plugs: [...new Set([...(c.sockets?.data?.[k]?.sockets || []).map(y => y.plugHash), ...Object.values(c.reusablePlugs?.data?.[k]?.plugs || {}).flat().map(y => y.plugItemHash)].filter(Boolean).map(String))] })) };
+  }).filter(v => v.items.length);
+}
+async function today() {
+  const k = keys(), signed = live(); if (!k) return { error: 'This copy isn’t registered with Bungie yet.', xur: [], vendors: [], focus: [] };
+  if (shop.v && shop.signed === signed && Date.now() - shop.at < (base ? 500 : 5 * 60 * 1000)) return { ...shop.v, focus: latest.focus || [] };
+  loadHashes(); const v = { xur: [], vendors: [] };
+  const all = bungie.get(k, null, '/Destiny2/Vendors/?components=400,402').then(r => { v.xur = stock(r).find(x => x.h === XUR)?.items || []; }).catch(e => { v.error = e.message; });
+  if (signed) try {
+    if (!latest.S) await readAll();
+    const S = latest.S, c = S.chars[0];
+    if (c) v.vendors = stock(await bungie.get(k, tok, `/Destiny2/${S.me.membershipType}/Profile/${S.me.membershipId}/Character/${c.id}/Vendors/?components=400,402,305,310`));
+  } catch (e) { v.vendorError = e.message; if (e instanceof SignInError) { tok = null; keepToken(); tell({ ended: true }); } }
+  await all;
+  // Xûr's guns come with their rolls only on the signed-in answer
+  const his = v.vendors.filter(x => hashes.xur.includes(x.h)).flatMap(x => x.items), seen = new Set(his.map(i => i.h));
+  v.xur = [...his, ...v.xur.filter(i => !seen.has(i.h))];
+  if (!v.error && !v.vendorError) shop = { at: Date.now(), signed, v };
+  return { ...v, focus: latest.focus || [] };
+}
 function equip(j) {
   if (!live()) return status({ error: 'Sign in with Bungie to change your gear.' });
   const r = { id: ++made, name: String(j?.name || 'Build').slice(0, 80), phase: 'queued', text: 'Waiting for the last change to finish', done: { moved: 0, equipped: 0, set: 0 }, problems: [], notes: [], job: j, stop: false, until: Date.now() + GIVE_UP };
@@ -161,6 +190,7 @@ const handlers = {
     if (latest.S && latest.at && (working || Date.now() - changedAt < 5000)) return status({ inventory: forPage(latest.S, hashes) });
     try { const { inventory } = await readAll(); return status({ inventory }); } catch (e) { return lost(e); }
   },
+  today,
   equip,
   stopEquip,
   restart: () => { if (update) updater().quitAndInstall(true, true); },
