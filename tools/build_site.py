@@ -1,7 +1,9 @@
 # Make the PC copy of the roll library: copies the web app's site folder, patches in the sign-in page,
 # bundles the font, and writes hashes.json (every Bungie item number -> the entry in this library).
 # usage: python3 -I tools/build_site.py SITE_DIR ITEMS_JSON OUT_DIR
-import json,re,sys,os,shutil,hashlib,urllib.request
+import json,re,sys,os,io,shutil,hashlib,tempfile,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
 src,items,out=sys.argv[1:4]
 here=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 shutil.rmtree(out,ignore_errors=True);shutil.copytree(src,out)
@@ -16,6 +18,7 @@ js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|edit
 js=patch(js,'data-id="${esc(id)}">Open and track</button>','data-id="${esc(id)}">Open and track</button>${PC.eq(\'s\',id)}')
 js=patch(js,'data-i="${D.presets.indexOf(p)}">Use this build</button>','data-i="${D.presets.indexOf(p)}">Use this build</button>${PC.eq(\'p\',D.presets.indexOf(p))}')
 js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}<button data-act="copyb">Copy as text</button>')
+js=patch(js,'data-act="newb">Make a build</button>','data-act="newb">Make a build</button><button data-pc="tolo">Copy my in-game loadouts</button>')
 js=patch(js,'Saved on this device only. Sign in to Claude to sync.','Saved on this PC.')
 js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.panel(n)+`<div class=\"pan\"><h3>${n?'Or update from DIM files'")
 js=patch(js,"'Bring in your guns and armour'","'Or bring in DIM files'")
@@ -95,5 +98,29 @@ EMPTY={c:max(x,key=x.get) for c,x in EMPTY.items()}
 if len(SUBS)<18 or not {'enhancements.v2_general','enhancements.v2_head'}<=set(EMPTY):raise SystemExit('Subclasses or mods are missing from the game data')
 for a in J('abilities'):
     if not any(p[0]==a['n'] and KIND.get(p[1].split('.')[-1])==a['k'] for p in PL.values()):raise SystemExit(f"No game item for {a['n']}")
-wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY},separators=(',',':')))
+# what else can be on a piece: exotic traits, archetypes, frames, weapon mods, catalysts and tuning
+MORE=re.compile(r'^(intrinsics|origins|build_perk|enhancements\.(?!v2_)|core\.gear_systems\.armor_tiering\.plugs\.tuning|v\d+\.?weapon\.mod_(?!empty|confetti)|v\d+\.exotic\.weapon\.masterwork)')
+MO={k:v['displayProperties']['name'] for k,v in I.items() if MORE.match(cat(k)) and k not in P and v['displayProperties'].get('name') and not re.match(r'Empty |Locked |Default |Upgrade ',v['displayProperties']['name'])}
+# Bungie's files never change under the same name, so keep what was downloaded for the next run
+def keep(u):
+    d=os.path.join(tempfile.gettempdir(),'d2-build-cache');os.makedirs(d,exist_ok=True);f=os.path.join(d,hashlib.sha1(u.encode()).hexdigest())
+    if not os.path.exists(f):
+        b=get(u);open(f+'.part','wb').write(b);os.replace(f+'.part',f)
+    return open(f,'rb').read()
+# artifacts and in-game loadouts: their names, what the perks do, and one sheet of their icons
+BN='https://www.bungie.net';paths=json.loads(get(BN+'/Platform/Destiny2/Manifest/'))['Response']['jsonWorldComponentContentPaths']['en']
+DEF=lambda n:json.loads(keep(BN+paths[f'Destiny{n}Definition']));SP=DEF('SandboxPerk')
+pix=[];px=lambda u:None if not u else pix.index(u) if u in pix else pix.append(u) or len(pix)-1
+ART={k:[v['displayProperties']['name'],px(v['displayProperties'].get('icon'))] for k,v in I.items() if (v.get('inventory')or{}).get('bucketTypeHash')==1506418338 and v['displayProperties'].get('name') and any(cat(s.get('singleInitialItemHash'))=='artifact_perks' for s in (v.get('sockets')or{}).get('socketEntries',[]))}
+told=lambda v:v['displayProperties'].get('description') or next((d for p in v.get('perks')or[] if (d:=SP.get(str(p['perkHash']),{}).get('displayProperties',{}).get('description'))),'')
+AP={k:[v['displayProperties']['name'],px(v['displayProperties'].get('icon')),re.sub(r'\s+',' ',re.sub(r'\[[^\]]*\] ?|[\ue000-\uf8ff]','',told(v))).strip()] for k,v in I.items() if cat(k)=='artifact_perks' and v['displayProperties'].get('name') and 'Empty' not in v['displayProperties']['name']}
+AE=next(k for k,v in I.items() if cat(k)=='artifact_perks' and v['displayProperties'].get('name')=='Empty Artifact Mod')
+LO={'n':{k:v['name'] for k,v in DEF('LoadoutName').items() if v.get('name')},'i':{k:px(v['iconImagePath']) for k,v in DEF('LoadoutIcon').items() if v.get('iconImagePath')},'c':{k:px(v['colorImagePath']) for k,v in DEF('LoadoutColor').items() if v.get('colorImagePath')}}
+if len(ART)<7 or len(AP)<100 or not all(LO.values()):raise SystemExit('Artifacts or loadout names are missing from the game data')
+COLS=20;sheet=Image.new('RGBA',(COLS*64,-(-len(pix)//COLS)*64))
+with ThreadPoolExecutor(12) as ex:
+    for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))
+sheet.save(os.path.join(out,'pc-pix.webp'),quality=82,method=6)
+print('artifacts',len(ART),'artifact perks',len(AP),'pictures',len(pix))
+wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'art':ART,'ap':AP,'ae':AE,'lo':LO},separators=(',',':')))
 print('weapon numbers',len(W),'armour numbers',len(A),'perk numbers',len(P))

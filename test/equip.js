@@ -32,6 +32,10 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
   r = await go(Z, { moves: [{ id: z2.id, to: 'c1' }, { id: z3.id, to: 'vault' }] }); assert(z2.loc === 'c1' && !z2.eq && z3.loc === 'vault' && !z3.post, 'a worn piece can be sent away'); assert.equal(r.problems.length, 0);
   for (const c of chars) for (let s = 0; s < 8; s++) assert.equal([...Z.items.values()].filter(i => !i.sub && i.loc === c.id && i.eq && (H.i[i.h] & 7) === s).length, 1);
   r = await go(Z, { char: 'c1', sub: { e: 'void' } }); assert.equal(H.sub[[...Z.items.values()].find(i => i.sub && i.loc === 'c1' && i.eq).h][1], 'void'); assert.equal(r.done.set, 0);
+  // artifacts: equip one, set its perks, swap two perks' places, use this character's own copy
+  const [q1, q2, q3] = Object.keys(H.ap), kit = world.kit(H), a0 = kit.art(0, 'c0', { eq: true }), a1 = kit.art(1, 'c0'), a2 = kit.art(1, 'c1'), Y = world1(0, [a0, a1, a2]), set = (...l) => [...l, ...Array(8 - l.length).fill('')];
+  a1.sockets[0] = q1; a1.sockets[1] = q2; r = await go(Y, { char: 'c0', art: { id: a2.id, h: a2.h, plugs: set(q2, q1, q3) } }); assert.deepEqual(r.problems, []); assert(a1.eq && !a0.eq); assert.deepEqual(a1.sockets.slice(0, 3), [q2, q1, q3]); r = await go(Y, { char: 'c0', art: { id: a1.id, h: a1.h, plugs: set(q1, q2, q3) } }); assert.equal(r.done.set, 0);
+  r = await go(Y, { char: 'c2', art: { id: a1.id, h: a1.h } }); assert(/isn’t on this character/.test(r.problems[0]));
   // weapon perks: picks the wanted one on a gun with a choice, leaves a crafted gun alone
   const [pa, pb] = Object.keys(H.p), gun = mk(g(0), 'c0', { sockets: [pa], re: { 0: [pa, pb] } }), made = mk(g(1), 'c0', { crafted: true, sockets: [pa], re: { 0: [pa, pb] } }); const V = world1(0, [gun, made]); await go(V, { char: 'c0', items: [gun.id, made.id], perks: { [gun.id]: [H.p[pb]], [made.id]: [H.p[pb]] } }); assert.equal(gun.sockets[0], pb); assert.equal(made.sockets[0], pa);
   console.log('EQUIP TEST PASSED');

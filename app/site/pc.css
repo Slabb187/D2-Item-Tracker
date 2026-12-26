@@ -25,3 +25,9 @@
 @media(max-width:1000px){.cg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cg>div:first-child{grid-column:1/-1}.subf{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:640px){.cg{grid-template-columns:minmax(0,1fr)}nav a{font-size:12px}}
 @media(max-width:1100px) and (min-width:761px){nav a{padding-left:8px;padding-right:8px;gap:5px}nav svg{display:none}}
+.ic.px{background-image:url(pc-pix.webp);--n:20}
+.pks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}.pks .pn{display:inline-flex;align-items:center;gap:6px}
+.apl{list-style:none;margin:14px 0 0;padding:0}.apl li{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.apl b{display:block}
+.loi{position:relative;display:inline-block;line-height:0}.loi .ic+.ic{position:absolute;inset:0;background-color:transparent}
+.card .bag{margin:0}.card .bag span{line-height:0}
+#tip{z-index:25}#ingame{scroll-margin-top:70px}

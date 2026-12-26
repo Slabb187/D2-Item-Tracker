@@ -52,7 +52,7 @@ let hashes = null, latest = { at: 0 }, changedAt = 0;
 // Reads everything on the account once, for both the gear lists and the Characters screen
 async function readAll(t = tok) {
   hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
-  const { me, p } = await bungie.profile(keys(), t, '102,200,201,205,300,304,305,310');
+  const { me, p } = await bungie.profile(keys(), t, '102,200,201,205,206,300,304,305,310');
   latest = { S: readState(me, p, hashes), at: Date.now() }; lastRead = latest.at;
   return { gear: bungie.trim(me, p), inventory: forPage(latest.S, hashes) };
 }
@@ -99,8 +99,8 @@ async function doJob(r, again) {
     // A newer choice for the same slot or piece wins over one still being held
     if (!again) for (const h of jobs.filter(h => h.phase === 'waiting')) {
       const same = h.job.char === r.job.char, moved = new Set((r.job.moves || []).map(m => m.id)), taken = new Set((r.job.items || []).map(slot));
-      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null;
-      if (!h.job.items.length && !h.job.sub) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
+      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null; if (same && r.job.art) h.job.art = null;
+      if (!h.job.items.length && !h.job.sub && !h.job.art) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
     }
     const out = await run({ S, H: hashes, job: r.job, stopped: () => r.stop, wait: base ? () => Promise.resolve() : undefined,
       say: text => { if (again) return; r.text = text; tell(TICK); },
