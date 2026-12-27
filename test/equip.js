@@ -38,5 +38,14 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
   r = await go(Y, { char: 'c2', art: { id: a1.id, h: a1.h } }); assert(/isn’t on this character/.test(r.problems[0]));
   // weapon perks: picks the wanted one on a gun with a choice, leaves a crafted gun alone
   const [pa, pb] = Object.keys(H.p), gun = mk(g(0), 'c0', { sockets: [pa], re: { 0: [pa, pb] } }), made = mk(g(1), 'c0', { crafted: true, sockets: [pa], re: { 0: [pa, pb] } }); const V = world1(0, [gun, made]); await go(V, { char: 'c0', items: [gun.id, made.id], perks: { [gun.id]: [H.p[pb]], [made.id]: [H.p[pb]] } }); assert.equal(gun.sockets[0], pb); assert.equal(made.sockets[0], pa);
+  // mods picked by hand: dear ones change places inside the energy, and nothing changes when they can't fit
+  const M = c => Object.keys(H.plug).filter(h => H.plug[h][1] === 'enhancements.v2_' + c && !/^(Empty|Locked)/.test(H.plug[h][0])), dear = M('head').filter(h => H.plug[h][2] === 3), cheap = M('head').filter(h => H.plug[h][2] === 1), gen = M('general').find(h => H.plug[h][2] === 3), E0 = H.empty['enhancements.v2_head'], T = Object.keys(H.tune);
+  const hat = mk(g(3, 0), 'c0', { sockets: [gen, dear[0], dear[1], cheap[0], T[0]], re: { 4: [T[0], T[1]] } }), far = mk(g(3, 1), 'c1'), kept = mk(g(3, 0), 'vault'), Q = world1(0, [hat, far, kept]), use = i => i.sockets.reduce((t, p) => t + (H.plug[p]?.[2] || 0), 0); assert.equal(use(hat), 10);
+  r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 1: cheap[1], 3: dear[2] } } }); assert.deepEqual(r.problems, []); assert.equal(hat.sockets[1], cheap[1]); assert.equal(hat.sockets[3], dear[2]); assert.equal(r.done.set, 2);
+  r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 1: dear[3] } } }); assert.equal(r.done.set, 0); assert(/need 12 energy .* has 10/.test(r.problems[0]), r.problems[0]);
+  r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 1: M('arms')[0], 2: E0, 4: T[2] } } }); assert(/don’t fit/.test(r.problems[0])); assert.equal(hat.sockets[2], E0); assert.equal(hat.sockets[4], T[0]);
+  r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 4: T[1] } } }); assert.deepEqual(r.problems, []); assert.equal(hat.sockets[4], T[1]);
+  r = await go(Q, { char: 'c1', fit: { id: far.id, plugs: { 1: dear[0] } } }); assert.equal(far.sockets[1], dear[0]); r = await go(Q, { char: 'c0', fit: { id: kept.id, plugs: { 1: dear[0] } } }); assert(kept.sockets[1] === dear[0] && kept.loc === 'vault', 'a piece in the vault stays there');
+  Q.activity = true; Q.playing = 'c0'; r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 2: cheap[2] } } }); assert(r.waiting && hat.sockets[2] === E0); Q.activity = false; r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 2: cheap[2] } } }); assert.equal(hat.sockets[2], cheap[2]);
   console.log('EQUIP TEST PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

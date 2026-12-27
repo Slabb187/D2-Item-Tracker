@@ -101,8 +101,8 @@ async function doJob(r, again) {
     // A newer choice for the same slot or piece wins over one still being held
     if (!again) for (const h of jobs.filter(h => h.phase === 'waiting')) {
       const same = h.job.char === r.job.char, moved = new Set((r.job.moves || []).map(m => m.id)), taken = new Set((r.job.items || []).map(slot));
-      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null; if (same && r.job.art) h.job.art = null;
-      if (!h.job.items.length && !h.job.sub && !h.job.art) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
+      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null; if (same && r.job.art) h.job.art = null; if (r.job.fit && h.job.fit?.id === r.job.fit.id) h.job.fit = null;
+      if (!h.job.items.length && !h.job.sub && !h.job.art && !h.job.fit) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
     }
     const out = await run({ S, H: hashes, job: r.job, stopped: () => r.stop, wait: base ? () => Promise.resolve() : undefined,
       say: text => { if (again) return; r.text = text; tell(TICK); },

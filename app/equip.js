@@ -15,7 +15,7 @@ function readState(me, p, H) {
   const add = (loc, eq) => i => {
     const h = String(i.itemHash), code = H.i[h], sub = H.sub[h], art = !!H.art[h], id = i.itemInstanceId;
     if (!id || (code == null && !sub && !art)) return;
-    const sockets = (data('sockets', id)?.sockets || []).map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false }));
+    const sockets = (data('sockets', id)?.sockets || []).map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false, hid: s.isVisible === false }));
     const st = STAT.map(k => data('stats', id)?.stats?.[k]?.value || 0);
     // Mods can be changed, so compare armour without them
     sockets.forEach(s => H.plug[s.p]?.[1].startsWith('enhancements.') && H.plug[s.p][3]?.forEach((v, k) => { st[k] -= v; }));
@@ -32,11 +32,26 @@ function readState(me, p, H) {
   const saved = {}; for (const [id, v] of Object.entries(p.characterLoadouts?.data || {})) saved[id] = (v.loadouts || []).map((l, i) => ({ i, n: String(l.nameHash), ic: String(l.iconHash), co: String(l.colorHash), items: (l.items || []).filter(x => x.itemInstanceId && x.itemInstanceId !== '0').map(x => ({ id: String(x.itemInstanceId), p: (x.plugItemHashes || []).map(h => h && h !== UNSET ? String(h) : '') })) })).filter(l => l.items.length);
   return { me, chars, items, open, saved };
 }
+// The mod slots on a piece of armour, as [socket, what's in it, its tuning choices if it's the tuning slot]
+const MODS = 'enhancements.v2_';
+const modSlots = (i, H) => i.slot < 3 || i.post ? [] : i.sockets.flatMap((s, k) => {
+  if (!s.on || s.hid) return [];
+  if (H.plug[s.p]?.[1].startsWith(MODS)) return /^Locked/.test(H.plug[s.p][0]) ? [] : [[k, s.p]];
+  const l = H.tune[s.p] ? (i.re[k] || []).filter(h => H.tune[h]) : []; return l.length ? [[k, s.p, l]] : [];
+});
+// The mods a character has unlocked for each kind of slot. Some come in two prices, and only one of those is open at a time
+function modsFor(open, H) {
+  const out = {};
+  for (const [h, [n, cat, cost]] of Object.entries(H.plug)) if (cat.startsWith(MODS) && !/^(Empty|Locked) /.test(n)) { const c = out[cat] = out[cat] || {}; (c[n] = c[n] || []).push([h, cost]); }
+  for (const cat in out) { const all = Object.values(out[cat]).flat(), sure = all.some(([h]) => open[h] === true);
+    out[cat] = Object.values(out[cat]).map(l => l.filter(([h]) => sure ? open[h] === true : open[h] !== false).sort((a, b) => sure ? a[1] - b[1] : b[1] - a[1])[0]?.[0]).filter(Boolean); }
+  return out;
+}
 // What the page needs to choose pieces
-const forPage = (S, H) => ({ chars: S.chars.map(c => { const o = S.open[c.id] || {}, n = f => new Set(Object.keys(o).filter(h => H.plug[h] && f(o[h])).map(h => H.plug[h][0])), yes = n(x => x); return { ...c, lo: S.saved?.[c.id] || [], shut: [...n(x => !x)].filter(x => !yes.has(x)) }; }),
+const forPage = (S, H) => ({ chars: S.chars.map(c => { const o = S.open[c.id] || {}, n = f => new Set(Object.keys(o).filter(h => H.plug[h] && f(o[h])).map(h => H.plug[h][0])), yes = n(x => x); return { ...c, mods: modsFor(o, H), lo: S.saved?.[c.id] || [], shut: [...n(x => !x)].filter(x => !yes.has(x)) }; }),
   subs: [...S.items.values()].filter(i => i.sub && !i.post).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, sockets: i.sockets })),
   arts: [...S.items.values()].filter(i => i.art).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, on: i.sockets.map(s => s.p) })),
-  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light, on: i.sockets.map(s => s.p),
+  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), on: i.sockets.map(s => s.p),
   plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
 
 async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
@@ -125,9 +140,9 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       for (const i of left) await guard(name(i), async () => { await act('/Destiny2/Actions/Items/EquipItem/', { itemId: i.id, characterId: char.id }); wear(i); });
     }
 
-    async function insert(i, idx, h) {
-      try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: char.id }, 550);
-        const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = now.map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false })); else i.sockets[idx].p = String(h);
+    async function insert(i, idx, h, cid = char.id) {
+      try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: cid }, 550);
+        const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = now.map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false, hid: s.isVisible === false })); else i.sockets[idx].p = String(h);
       } catch (e) { if (e.code !== 1679) throw e; }
       done.set++;
     }
@@ -184,6 +199,18 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       while (after() > cap) { const at = ops.map(o => !!o.n).lastIndexOf(true); if (at < 0) break; problems.push(`${ops[at].n} on ${name(i)}: the armour doesn’t have enough energy.`); ops.splice(at, 1); }
       const d = o => cost(o.h) - cost(i.sockets[o.k].p); ops.sort((a, b) => d(a) - d(b));
       for (const o of ops) { say(`Setting mods on ${name(i)}`); await guard(`${o.n || 'A mod'} on ${name(i)}`, () => insert(i, o.k, o.h)); }
+    }
+    // Mods picked by hand for one piece, by socket. What makes room goes first, so it never needs more energy than it has
+    const fit = job.fit && S.items.get(job.fit.id);
+    if (job.fit && !fit) problems.push('That piece isn’t on your account any more.');
+    if (fit) {
+      const cost = h => H.plug[h]?.[2] || 0, slots = modSlots(fit, H), called = h => H.plug[h]?.[0] || H.tune[h];
+      const ops = Object.entries(job.fit.plugs || {}).map(([k, h]) => ({ k: +k, h: String(h), s: slots.find(s => s[0] === +k) })).filter(o => o.s?.[1] !== o.h);
+      const ok = o => o.s && (o.s[2] ? o.s[2].includes(o.h) : H.plug[o.h] && H.plug[o.h][1] === H.plug[o.s[1]][1]);
+      const left = ops.filter(ok); if (left.length < ops.length) problems.push(`Some of those mods don’t fit ${name(fit)}.`);
+      const need = slots.reduce((t, s) => t + cost(left.find(o => o.k === s[0])?.h ?? s[1]), 0), cap = fit.cap ?? 10;
+      if (need > cap) problems.push(`Those mods need ${need} energy and ${name(fit)} has ${cap}, so nothing was changed.`);
+      else for (const o of left.sort((a, b) => cost(a.h) - cost(a.s[1]) - cost(b.h) + cost(b.s[1]))) { say(`Setting mods on ${name(fit)}`); await guard(`${called(o.h)} on ${name(fit)}`, () => insert(fit, o.k, o.h, fit.loc === 'vault' ? char.id : fit.loc)); }
     }
   } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems, notes: [] }; throw e; }
   return { waiting: false, done, problems, notes };

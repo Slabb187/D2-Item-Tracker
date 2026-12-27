@@ -39,7 +39,7 @@ module.exports = function world(H, { chars, items }) {
     if (name === 'EquipItem') return [wear(i, c), 0];
     if (name === 'EquipItems') return [1, { equipResults: b.itemIds.map(id => ({ itemInstanceId: id, equipStatus: wear(W.items.get(id), c) })) }];
     if (name === 'InsertSocketPlugFree') {
-      if (W.activity && c === W.playing) return [1671]; const k = b.plug.socketIndex, h = String(b.plug.plugItemHash), s = socks(i)[k]; if (i.loc !== c || !s) return [1677];
+      if (W.activity && c === W.playing) return [1671]; const k = b.plug.socketIndex, h = String(b.plug.plugItemHash), s = socks(i)[k]; if ((i.loc !== c && i.loc !== 'vault') || !s) return [1677];
       if (i.sockets[k] === h) return [1679]; if (!s.isEnabled || (W.locked || []).includes(h)) return [1676];
       if (i.sub ? H.sub[i.h][2][k] !== { supers: 'super', class_abilities: 'class', melee: 'melee', grenades: 'grenade', aspects: 'aspect', totems: 'aspect', fragments: 'fragment', trinkets: 'fragment' }[kind(h)] : slot(i) === 'art' ? !H.ap[h] && h !== H.ae : slot(i) < 3 ? !(i.re?.[k] || []).includes(h) : cat(h) !== cat(i.sockets[k])) return [1676];
       if (H.ap[h] && i.sockets.includes(h)) return [1676];

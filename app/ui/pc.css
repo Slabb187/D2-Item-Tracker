@@ -79,3 +79,7 @@ header .in>#acct{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsi
 /* where a gun is */
 .loc{display:block;font-weight:600;font-size:15px;color:var(--acc)}#gq{width:100%;margin-bottom:12px}
 #gl{margin-bottom:32px}
+/* the mods on one piece of armour */
+#mods{margin-top:16px}#mods h4{margin:0 0 6px}.nrg{display:grid;gap:6px;margin-bottom:14px}.nrg i{height:6px;border-radius:9px;background:linear-gradient(var(--acc),var(--acc)) no-repeat 0/var(--w) 100% var(--pan2)}.nrg i.ov{background-image:linear-gradient(var(--bad),var(--bad))}
+.modf{grid-template-columns:repeat(2,minmax(0,1fr))!important}.modf .help{display:block;margin:6px 0 0;font-weight:400}@media(max-width:560px){.modf{grid-template-columns:minmax(0,1fr)!important}}
+.bag .txt+.txt{margin-left:10px}

@@ -119,6 +119,9 @@ for a in J('abilities'):
 # what else can be on a piece: exotic traits, archetypes, frames, weapon mods, catalysts and tuning
 MORE=re.compile(r'^(intrinsics|origins|build_perk|enhancements\.(?!v2_)|core\.gear_systems\.armor_tiering\.plugs\.tuning|v\d+\.?weapon\.mod_(?!empty|confetti)|v\d+\.exotic\.weapon\.masterwork)')
 MO={k:v['displayProperties']['name'] for k,v in I.items() if MORE.match(cat(k)) and k not in P and v['displayProperties'].get('name') and not re.match(r'Empty |Locked |Default |Upgrade ',v['displayProperties']['name'])}
+# Tier 5 armour's tuning choices. Which of them fit a piece comes from Bungie with the piece itself
+TU={k:v['displayProperties']['name'] for k,v in I.items() if cat(k)=='core.gear_systems.armor_tiering.plugs.tuning.mods'}
+if len(TU)<20:raise SystemExit('Tuning is missing from the game data')
 # Bungie's files never change under the same name, so keep what was downloaded for the next run
 def keep(u):
     d=os.path.join(tempfile.gettempdir(),'d2-build-cache');os.makedirs(d,exist_ok=True);f=os.path.join(d,hashlib.sha1(u.encode()).hexdigest())
@@ -155,5 +158,5 @@ with ThreadPoolExecutor(12) as ex:
     for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))
 sheet.save(os.path.join(out,'pc-pix.webp'),quality=82,method=6)
 print('artifacts',len(ART),'artifact perks',len(AP),'pictures',len(pix))
-wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
+wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'tune':TU,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
 print('weapon numbers',len(W),'armour numbers',len(A),'perk numbers',len(P))
