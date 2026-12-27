@@ -28,6 +28,18 @@ js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.pan
 js=patch(js,"'Bring in your guns and armour'","'Or bring in DIM files'")
 js=patch(js,'This app can’t sign in to Bungie itself. Destiny Item Manager (DIM) can, and it lets you download everything you own as a file that this app reads.','If you’d rather not sign in here, Destiny Item Manager (DIM) lets you download everything you own as files that this app reads.')
 js=patch(js,'weapons and is checked for changes every Wednesday morning.','weapons. This PC version holds the data it was built with, and newer data arrives when the app updates itself.')
+# where each gun is: kept in the saved list, read from DIM's Owner column too, and shown wherever the app says you own a gun
+js=patch(js,"{const[h,c,f]=z.split('~');if(!WH[h])return;","{const[h,c,f,at]=z.split('~');if(!WH[h])return;")
+js=patch(js,"x.split('.').map(Number):[]),f:f||''})}","x.split('.').map(Number):[]),f:f||'',o:at||''})}")
+js=patch(js,"(/crafted/i.test(r[at('crafted')]||'')?'C':''))}","(/crafted/i.test(r[at('crafted')]||'')?'C':'')+PC.csvAt(r[at('owner')],r[at('equipped')]))}")
+js=patch(js,'${own().w[w.h]?`<span class="src c">You own ${own().w[w.h].length}</span>`:\'\'}','${PC.have(w.h)}')
+js=patch(js,'${w.a}</span>${dropAt(w)}<span class="best">','${w.a}</span>${dropAt(w)}${PC.have(w.h)}<span class="best">')
+a,b='if(o.n){const l=owned(),',"so they have no verdict.</p>`:''}`}"
+if js.count(a)!=1 or js.count(b)!=1:raise SystemExit('The web app changed: the list of owned guns moved')
+js=js[:js.index(a)]+'if(o.n)v=PC.guns();'+js[js.index(b)+len(b):]
+# the guns come before the DIM instructions, so they aren't at the bottom of the page
+js=patch(js,'return PC.panel(n)+','return PC.panel(n)+v+')
+js=patch(js,"in your own private list.</p>'}</div>${v}`}","in your own private list.</p>'}</div>`}")
 # app.js keeps everything inside one { } block, so the sign-in code goes at the top of that block
 if js.count('\n{\n')+js.startswith('{\n')!=1:raise SystemExit('The web app changed: no single opening block')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1

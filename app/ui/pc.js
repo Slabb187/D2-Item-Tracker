@@ -5,17 +5,17 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
  self.claude={use:async n=>n==='downloads'?{save:async r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.data],{type:'text/plain'}));a.download=r.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}}:null};
 
  // Turn Bungie's item numbers into the same short strings the DIM import saves
- function convert(items,h){const w=[],a=[],g=[];let miss=0;
+ function convert(items,h,at){const w=[],a=[],g=[];let miss=0;
   for(const i of items){const c=h.i[i.h];if(c==null)continue;
    if((c&7)<3){const x=WH[h.w[i.h]];if(!x){miss++;continue}const s=new Set(i.plugs.map(p=>h.p[p]).filter(Boolean));
-    w.push(x.h+'~'+(x.x?'':x.p.map(c=>c.filter(k=>s.has(low(P(k).n))).join('.')).join('/'))+'~'+(i.locked?'L':'')+(i.crafted?'C':''));g.push([i.id,w[w.length-1]])}
+    w.push(x.h+'~'+(x.x?'':x.p.map(c=>c.filter(k=>s.has(low(P(k).n))).join('.')).join('/'))+'~'+(i.locked?'L':'')+(i.crafted?'C':'')+at(i.id));g.push([i.id,w[w.length-1]])}
    else{const x=h.a[i.h];if(x)a.push(x)}}
   return{w:w.sort(),a:[...new Set(a)].sort(),g,miss}}
  // hashes.json keeps numbers as text; the library stores some armour numbers as numbers
  const fix=l=>{const m={};D.exotics.forEach(x=>m[x.h]=x.h);D.sets.forEach(s=>s.p.forEach(p=>m[p.h]=p.h));return l.map(x=>m[x]).filter(x=>x!=null)};
- let was2='';
- async function take(g,quiet){hash=hash||await(await fetch('hashes.json')).json();const r=convert(g.items,hash),key=g.name+r.w.join()+'|'+r.a.join();
-  drops(g,r);strip2();if(quiet&&key===was2){store.set('pc-who',{n:g.name,at:g.at});return false}was2=key;
+ let was2='',lastG=null;
+ async function take(g,quiet,inv){hash=hash||await(await fetch('hashes.json')).json();const by=new Map((inv?.items||[]).map(i=>[i.id,i])),r=convert(g.items,hash,id=>atOf(by.get(id),inv)),key=g.name+r.w.join()+'|'+r.a.join();
+  lastG=g;drops(g,r);strip2();if(quiet&&key===was2){store.set('pc-who',{n:g.name,at:g.at});return false}was2=key;
   putInv({t:'w',l:r.w});putInv({t:'a',l:fix(r.a)});store.set('pc-who',{n:g.name,at:g.at});
   msg=`${r.w.length.toLocaleString()} guns and ${r.a.length.toLocaleString()} different exotic or set armour pieces brought in.${r.miss?` ${r.miss.toLocaleString()} guns aren’t in this library, so they’re left out.`:''}`;return true}
 
@@ -23,12 +23,14 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
  let was3='',down=0;addEventListener('pointerdown',()=>down=Date.now(),true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>down=0),true));
  const up1=async()=>{while(down&&Date.now()-down<3000)await new Promise(r=>setTimeout(r,30))};
  async function set(s){if(!s)return;const{gear:g,error,quiet,ended,tick,inventory,chars:chars1,started,...rest}=s;st=rest;if(error)err=error;else if(g||st.busy||st.waiting)err='';let ch=true;
-  if(g){await up;try{ch=await take(g,quiet)}catch(e){if(!quiet)err='Your gear arrived but couldn’t be read. Try updating again.'}}
+  if(g){await up;try{ch=await take(g,quiet,inventory)}catch(e){if(!quiet)err='Your gear arrived but couldn’t be read. Try updating again.'}}
   if(ended){msg='';err='Your Bungie sign-in ran out, so live updates have stopped. Sign in again to carry on.';toast('Bungie sign-in ran out. Sign in again for live updates')}
   if(inventory){INV=inventory}else if(!st.signedIn)INV=null;
+  // gear moved from inside the app: put its new place in the gun list straight away
+  if(inventory&&!g&&lastG)take(lastG,true,inventory).then(ch=>ch&&regun()).catch(()=>{});
   if(E?.sent&&showing())draw();jobs();if(!INV&&document.querySelector('#over:not([hidden]) .box'))does.shut();
   if(cur()==='characters'&&ready&&(chars1||!tick||inventory)){const now=JSON.stringify([INV,st.signedIn,err]);if(now!==was3&&!(quiet&&document.querySelector('#main select:open'))){was3=now;await up1();const y=scrollY;redraw();scrollTo(0,y)}return head()}
-  if(quiet){if(cur()==='signin'){head();const l=document.querySelector('#pclast');if(l)l.outerHTML=last();return}if(!ch||document.activeElement?.matches('input,textarea,select'))return head()}
+  if(quiet){if(cur()==='signin'){head();const l=document.querySelector('#pclast');if(l)l.outerHTML=last();return}if(!ch||document.activeElement?.matches('input,textarea,select')){if(ch)await regun();return head()}}
   if(tick)return head()
   head();if(ready&&(cur()==='signin'||cur()==='gear'||g&&/^(farm|builds|weapons|home)$/.test(cur()))){await up1();const y=scrollY;redraw();scrollTo(0,y)}}
  const head=()=>{const a=document.querySelector('#acct');a.textContent=st.signedIn?who()?.n||'Signed in':who()?'Sign in again':'Sign in';cur()==='signin'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
@@ -44,14 +46,14 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
   <aside><h3>What signing in does</h3><ul><li>You sign in on Bungie’s own website, with Steam, PlayStation, Xbox or whichever account you play on. This app never sees your password.</li><li>It reads your vault, characters and gear. It only moves, equips or changes anything when you choose it, on a build or on the Characters screen, and it can’t dismantle or delete anything.</li><li>Your gear list stays on this PC.</li><li>While the app is open, it checks for new drops every minute. Bungie’s permission lasts about an hour, then you sign in again to carry on.</li></ul><p class="help">Version ${esc(st.version)}. New versions arrive by themselves.</p></aside></div>`;head()}
  const panel=n=>newL()+`<div class="pan"><h3>${n?'Update from Bungie':'Bring in your guns and armour'}</h3>${note()}${st.ready?acts()+last():'<div class="acts"><button class="go" data-pc="go">Set up Bungie sign-in</button></div>'}</div>`;
 
- const does={async in(){err='';msg='';await set(await H.signIn())},async sync(){err='';msg='';await set(await H.sync())},async out(){msg='';await set(await H.signOut());redraw()},
+ const does={place(b){const v=S.gp=b.dataset.v;S.on=40;document.querySelector('#gl').innerHTML=glist();document.querySelector(`#gl [data-pc=place][data-v="${v}"]`)?.focus({preventScroll:true})},async in(){err='';msg='';await set(await H.signIn())},async sync(){err='';msg='';await set(await H.sync())},async out(){msg='';await set(await H.signOut());redraw()},
   skip(){store.set('pc-seen',true);location.hash='home'},topost(b){store.set('pc-char',b.dataset.v);wantLo='#post';location.hash='characters'},seegear(){S.gv='own';location.hash='gear'},go(){document.querySelector('#over').hidden=true;location.hash='signin'},edit(){edit=true;page()},restart(){H.restart()},equip(b){openE(b.dataset.k,b.dataset.v)},wear,shut(){document.querySelector('#over').hidden=true;jobs()},again(){const o=E;E={b:o.b,pick:{},opt:o.opt};const m=E;draw();H.inventory().then(async s=>{hash=hash||await(await fetch('hashes.json')).json();maps();const{inventory,error,...rest}=s;st=rest;if(error)m.err=error;else m.inv=inventory;if(E===m&&showing())draw()})},async stop(b){await set({...await H.stopEquip(+b.dataset.v),tick:true})},hidejob(b){hidJobs.add(+b.dataset.v);jobs()},char(b){store.set('pc-char',b.dataset.v);chars()},reload(){err=was3='';chars()},item(b){itemBox(b.dataset.v)},art(b){artBox(b.dataset.v)},wearart(b){const a=INV?.arts.find(a=>a.id===b.dataset.v);does.shut();if(a)doJob({name:hash.art[a.h][0],char:a.loc,art:{id:a.id,h:a.h}})},
   tolo(){if(cur()==='characters')return document.querySelector('#ingame')?.scrollIntoView();wantLo='#ingame';location.hash='characters'},losave(b){const had=items['ig-'+b.dataset.v.replace('.','-')];loSave(b.dataset.v.split('.'));reflow();toast(had?'Your copy is up to date':'Copied to your builds')},loall(){const u=unsaved();u.forEach(loSave);reflow();toast(`${u.length} loadouts copied to your builds`)},slot(b){slotBox(b.dataset.v)},
   puton(b){const i=INV?.items.find(i=>i.id===b.dataset.v);does.shut();if(i)doJob({name:nameOf(i),char:b.dataset.to,items:[i.id]})},send(b){const i=INV?.items.find(i=>i.id===b.dataset.v);does.shut();if(i)doJob({name:nameOf(i),moves:[{id:i.id,to:b.dataset.to}]})},
   sub(b){if(b.getAttribute('aria-pressed')!=='true')doJob({name:`${EN[b.dataset.v]} subclass`,char:me().id,sub:{e:b.dataset.v}})},hush(){fresh.forEach(f=>f.hid=1);strip2()}};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b)does[b.dataset.pc]?.(b)});
  document.addEventListener('change',e=>{const d=e.target.dataset;if(d.eqo)E.opt[d.eqo]=e.target.checked;else if(d.sub){const c=me(),on=INV.subs.find(s=>s.loc===c.id&&s.eq),[k,n]=d.sub.split('.'),now=subNow(on),v=e.target.value;if(!v)return;const l=[...(Array.isArray(now[k])?now[k]:[])];l[+n]=v;doJob({name:v,char:c.id,sub:{e:hash.sub[on.h][1],[k]:Array.isArray(now[k])?l.filter(Boolean):v}})}else if(d.eq==='char'){E.char=e.target.value;E.pick={};draw()}else if(d.eq){E.pick[d.eq]=e.target.value;draw()}});
- document.addEventListener('input',e=>{if(e.target.id==='spq'){SP.t=e.target.value;document.querySelector('#spl').innerHTML=slotRows()}});
+ document.addEventListener('input',e=>{if(e.target.id==='spq'){SP.t=e.target.value;document.querySelector('#spl').innerHTML=slotRows()}else if(e.target.id==='gq'){S.gt=e.target.value;S.on=40;document.querySelector('#gl').innerHTML=glist()}});
  document.addEventListener('submit',async e=>{if(e.target.id!=='pckeys')return;e.preventDefault();const f=new FormData(e.target),s=await H.setKeys({apiKey:f.get('apiKey'),clientId:f.get('clientId')});if(s.error){const p=document.createElement('p');p.className='pcerr';p.setAttribute('role','alert');p.textContent=s.error;e.target.querySelector('.pcerr')?.remove();e.target.prepend(p);return}edit=false;err='';await set(s)});
  addEventListener('hashchange',()=>setTimeout(head));
  // ---- Equip a build: choose the pieces, show them, then hand the list to Bungie
@@ -228,6 +230,22 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
  const up=new Promise(r=>{const t=setInterval(()=>{try{if(ready){clearInterval(t);r()}}catch{}},50)});
  H.onChange(set);
  up.then(async()=>{st=await H.status();if(!seen()&&!who()&&!location.hash.slice(1))location.hash='signin';if(cur()==='signin')redraw();head();if(st.signedIn)set(await H.sync())});
+
+ // ---- where each gun is. Kept beside the gun in the saved list as v (vault), or e, c or p (equipped, carried, Postmaster) and the
+ // character's class, with its power too when two characters share a class
+ const atOf=(i,V)=>{const c=i&&V.chars.find(c=>c.id===i.loc);return i?.loc==='vault'?'~v':c?'~'+(i.post?'p':i.eq?'e':'c')+c.c+(V.chars.filter(o=>o.c===c.c).length>1?'.'+c.light:''):''};
+ const csvAt=(o='',e='')=>{const c=CLS.findIndex(c=>o.toLowerCase().startsWith(c.toLowerCase()));return/^vault/i.test(o)?'~v':c<0?'':'~'+(/^true$/i.test(e)?'e':'c')+c};
+ const atWho=o=>{const[c,l]=o.slice(1).split('.');return CLS[c]+(l?` (${l})`:'')},atTxt=o=>o==='v'?'in the vault':({e:'equipped on your ',c:'on your ',p:'at the Postmaster on your '})[o[0]]+atWho(o);
+ const have=h=>{const l=own().w[h];if(!l)return'';const n={};l.forEach(r=>{if(r.o)n[atTxt(r.o)]=(n[atTxt(r.o)]||0)+1});const k=Object.keys(n);return`<span class="src c">You own ${l.length}${k.length===1?', '+(l.length>1?'all ':'')+esc(k[0]):k.length?': '+k.map(x=>n[x]+' '+esc(x)).join(', '):''}</span>`};
+ // redraws only the list, so the search box keeps its focus and words
+ const regun=async()=>{await up1();const g=document.querySelector('#gl');if(g)g.innerHTML=glist()};
+ const spot=o=>o==='v'?'v':o[0]==='p'?'p':o.slice(1);let gc=[];
+ function guns(){const o=own(),some=Object.values(o.w).flat().some(r=>r.o);return`<h3>Your ${o.n.toLocaleString()} guns</h3><p>The verdict uses the best perks each gun has for any purpose. It can’t tell which guns you enjoy, so look before you dismantle.</p>${!some?'<p><b>Update from Bungie above to see where each gun is.</b></p>':st.signedIn?'':'<p class="help">Places are from your last update, so a gun may have moved since.</p>'}<input id="gq" value="${esc(S.gt||'')}" placeholder="Find a gun by name, type or perk" aria-label="Find a gun"><div id="gl">${glist()}</div>`}
+ function glist(){const o=own();if(gc[0]!==o)gc=[o,owned()];const all=gc[1],t=(S.gt||'').toLowerCase().trim(),pl=[...new Set(all.map(x=>x.r.o&&spot(x.r.o)).filter(Boolean))].sort((a,b)=>(b==='v')-(a==='v')||(a==='p')-(b==='p')||a.localeCompare(b)),p=pl.includes(S.gp)?S.gp:'',f=S.ov||'';S.on=S.on||40;
+  const l=all.filter(x=>(!p||x.r.o&&spot(x.r.o)===p)&&(!t||(w=>[w.n,w.t,w.e,w.x?'exotic':'',...x.r.c.flat().map(i=>P(i).n)].join(' ').toLowerCase().includes(t))(WH[x.h]))),kind=x=>x.j?word(x.j.s):'x',sh=l.filter(x=>!f||kind(x)===f).sort((a,b)=>!a.j-!b.j||(a.j?f===VW[3]?a.j.s-b.j.s:b.j.s-a.j.s:WH[a.h].n.localeCompare(WH[b.h].n)));
+  const row=x=>{const w=WH[x.h];return`<button class="row${w.x?' x':''}" data-act="mine" data-h="${x.h}" data-i="${o.w[x.h].indexOf(x.r)}"><span class="wp">${wpic(w)}<span><b class="n">${esc(w.n)}</b><span class="meta">${el(w.e)}${w.e} ${esc(w.t)}${x.r.f.includes('L')?', locked':''}${x.r.f.includes('C')?', crafted':''}</span>${x.r.o?`<span class="loc">${esc(atTxt(x.r.o).replace(/^./,c=>c.toUpperCase()))}</span>`:''}</span></span><span>${x.j?`<span class="best">${tcols(w).map(i=>pkp(x.j.sel[i])).join(' + ')}</span><span class="src"><b>${word(x.j.s)}</b>, best for ${PS[x.j.q]} (${x.j.s})${x.dup?'. You have a better one':''}</span>`:`<span class="src">${w.x?'Exotics have fixed perks, so no verdict':'Its perks couldn’t be read, so no verdict'}</span>`}</span></button>`};
+  const seg=(k,now,a,n)=>`<button ${a} data-v="${k}" aria-pressed="${now===k}">${n}</button>`;
+  return`${pl.length?`<div class="seg" role="group" aria-label="Where it is">${[['','Anywhere'],...pl.map(k=>[k,k==='v'?'Vault':k==='p'?'Postmaster':atWho('c'+k)])].map(([k,n])=>seg(k,p,'data-pc="place"',esc(n))).join('')}</div>`:''}<div class="seg" role="group" aria-label="Verdict">${[['','All'],...VW.map(k=>[k,k]),['x','Exotics and others']].map(([k,n])=>seg(k,f,'data-act="ov"',`${n} (${(k?l.filter(x=>kind(x)===k):l).length.toLocaleString()})`)).join('')}</div>${sh.slice(0,S.on).map(row).join('')||'<p>No guns match.</p>'}${sh.length>S.on?'<div class="acts"><button data-act="moreo">Show more</button></div>':''}`}
  // the page's colour, and the tabs and Home button that go with it
  const look=h=>{const p=h.startsWith('gun-')?'weapons':h.startsWith('act')?'activity':h==='editor'?'builds':/^(about|signin)$/.test(h)?'home':h;document.documentElement.dataset.page=p;document.querySelector('#tabs').hidden=document.querySelector('#hm').hidden=h==='home'};
- return{page,panel,eq,chars,home,look}})();
+ return{page,panel,eq,chars,home,look,guns,have,csvAt}})();

@@ -76,3 +76,5 @@ header .in>*{flex-shrink:0}
 @media(min-width:761px) and (max-width:1100px){header .in{flex-wrap:wrap;row-gap:0}header nav{order:9;width:100%;margin:0;justify-content:space-between}header:has(#purp:not(:empty)) nav{margin-bottom:4px}}
 header .in>#acct{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:480px){header h1{display:none}}
+/* where a gun is */
+.loc{display:block;font-weight:600;font-size:15px;color:var(--acc)}#gq{width:100%;margin-bottom:12px}
