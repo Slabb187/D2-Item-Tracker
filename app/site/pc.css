@@ -83,3 +83,6 @@ header .in>#acct{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsi
 #mods{margin-top:16px}#mods h4{margin:0 0 6px}.nrg{display:grid;gap:6px;margin-bottom:14px}.nrg i{height:6px;border-radius:9px;background:linear-gradient(var(--acc),var(--acc)) no-repeat 0/var(--w) 100% var(--pan2)}.nrg i.ov{background-image:linear-gradient(var(--bad),var(--bad))}
 .modf{grid-template-columns:repeat(2,minmax(0,1fr))!important}.modf .help{display:block;margin:6px 0 0;font-weight:400}@media(max-width:560px){.modf{grid-template-columns:minmax(0,1fr)!important}}
 .bag .txt+.txt{margin-left:10px}
+/* the mods a build wants */
+.mdl{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;line-height:28px}.mdl li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;margin:0}.mdl li>b{color:var(--dim);font-weight:500}.mdl .kit{gap:0 12px}.mdl .tp.pn{min-height:28px;line-height:20px}
+.mdb h4{margin:0 0 4px}.mdb .src{margin-top:6px}.mdl+.acts{margin-bottom:16px}

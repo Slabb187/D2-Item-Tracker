@@ -47,5 +47,11 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
   r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 4: T[1] } } }); assert.deepEqual(r.problems, []); assert.equal(hat.sockets[4], T[1]);
   r = await go(Q, { char: 'c1', fit: { id: far.id, plugs: { 1: dear[0] } } }); assert.equal(far.sockets[1], dear[0]); r = await go(Q, { char: 'c0', fit: { id: kept.id, plugs: { 1: dear[0] } } }); assert(kept.sockets[1] === dear[0] && kept.loc === 'vault', 'a piece in the vault stays there');
   Q.activity = true; Q.playing = 'c0'; r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 2: cheap[2] } } }); assert(r.waiting && hat.sockets[2] === E0); Q.activity = false; r = await go(Q, { char: 'c0', fit: { id: hat.id, plugs: { 2: cheap[2] } } }); assert.equal(hat.sockets[2], cheap[2]);
+  // every starter build's mods exist, fit 10 energy beside its stat mod, and go on
+  const STAT = { W: 'Weapons', H: 'Health', C: 'Class', G: 'Grenade', S: 'Super', M: 'Melee' };
+  for (const p of presets) { assert(p.md?.length === 5 && p.md.every(l => l.length > 1), `${p.n} has no mods`); const c = CLS.indexOf(p.c), kitd = [3, 4, 5, 6, 7].map(s => mk(g(s, c), 'vault')), W = world1(c, kitd);
+    r = await go(W, { char: 'c' + c, items: kitd.map(i => i.id), mods: p.md.map(l => [STAT[p.pr[0]] + ' Mod', ...l]) }); assert.deepEqual(r.problems, [], p.n);
+    kitd.forEach((i, k) => { const on = i.sockets.map(h => H.plug[h][0]); for (const n of new Set(p.md[k])) assert.equal(on.filter(x => x === n).length, p.md[k].filter(x => x === n).length, `${n} on ${p.n}`); assert(on.includes(STAT[p.pr[0]] + ' Mod')); }); }
+  console.log(presets.length, 'sets of armour mods went on');
   console.log('EQUIP TEST PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

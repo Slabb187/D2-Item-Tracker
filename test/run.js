@@ -72,7 +72,16 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   G.activity = true; G.playing = cls; await p.click('[data-pc=wear]'); await p.waitForSelector('text=in an activity', { timeout: 30000 }); await shot('equip-activity'); assert(eg.every(i => i.loc === cls), 'everything moves during an activity');
   G.activity = false; await p.waitForSelector('.eq .pcok', { timeout: 30000 }); await shot('equip-done'); console.log(await p.textContent('.eq')); assert(eg.every(i => i.eq), 'and goes on by itself in orbit');
   const sc = [...G.items.values()].find(i => i.sub && i.loc === cls && i.eq).sockets.map(h => H.plug[h]?.[0]); assert([B.super, B.melee, B.gren, ...B.asp].every(x => sc.includes(x)));
+  const wore = eg.filter(i => (H.i[i.h] & 7) > 2); assert.equal(wore.length, 5); for (const i of wore) { const on = i.sockets.map(h => H.plug[h][0]); for (const n of B.md[(H.i[i.h] & 7) - 3]) assert(on.includes(n), `${n} didn’t go on`); }
   await p.click('[data-pc=shut]');
+  // the mods are listed with each starter build, come along when you use one, and follow the class
+  const nth = `.card:has([data-act=use][data-i="${pre}"])`; assert.equal(await p.$$eval('.mdb', l => l.length), J('presets').length); for (const n of B.md.flat()) assert((await p.textContent(nth + ' .mdb')).includes(n)); await p.$eval(nth, e => e.scrollIntoView({ block: 'center' })); await shot('build-mods');
+  await p.click(nth + ' .mdl .tp'); await p.waitForSelector('#tip:not([hidden])'); assert((await p.textContent('#tip')).includes(J('mods').find(m => m.s === 0 && m.n === B.md[0][0]).d.slice(0, 20))); await p.keyboard.press('Escape');
+  await p.click(nth + ' [data-act=use]'); await p.waitForSelector('[data-pc=sugmods]'); await p.$eval('[data-pc=sugmods]', e => e.scrollIntoView({ block: 'center' })); await shot('editor-mods'); assert((await p.textContent('#main .mdl')).includes(B.md[0][0]));
+  await p.click('summary:has-text("Choose the mods yourself")'); await p.selectOption('#m-0-0', 'Heavy Ammo Finder'); assert(/^Helmet.*Heavy Ammo Finder/.test(await p.textContent('#main .mdl li'))); await p.click('[data-pc=sugmods]'); assert.equal(await p.inputValue('#m-0-0'), B.md[0][0]);
+  await p.click('[data-act=saveb]'); await p.click('[data-act=copyb]'); await p.selectOption('#b-c', 'Warlock'); const wl = J('presets').find(x => x.c === 'Warlock' && x.e === B.e); if (wl) assert.equal(await p.inputValue('#m-0-0'), wl.md[0][0]);
+  const pasted = await e.evaluate(({ clipboard }) => clipboard.readText()); assert(/^Armour mods: Helmet: .*Melee Mod on all five$/m.test(pasted), pasted);
+  await p.evaluate(() => { location.hash = 'builds'; }); await p.waitForSelector('[data-act=openb]'); await p.click('.card:has([data-act=openb]) summary:has-text("Armour mods")'); await shot('saved-mods');
   // the Characters screen: see, equip, move, collect, swap subclass and one ability
   const at = (h, loc, o) => { const i = kit.mk(h, loc, o); G.items.set(i.id, i); return i; }, idle = f => p.waitForFunction(() => !document.querySelector('#pcjobs [data-pc=stop]')).then(async () => { for (let n = 0; n < 40 && (!f() || await p.$('#pcjobs [data-pc=stop]')); n++) await p.waitForTimeout(100); await p.waitForTimeout(300); assert(f(), String(f)); });
   const mail = at(kit.of(0, false)[9], 'c1', { post: true }), exo = at(kit.of(1, true)[3], 'vault');

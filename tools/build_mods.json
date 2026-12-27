@@ -1,0 +1,1105 @@
+{
+ "Titan|Consecration slam": {
+  "m": [
+   [
+    "Hands-On",
+    "Kinetic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Better Already",
+    "Recuperation"
+   ],
+   [
+    "Powerful Attraction",
+    "Outreach",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Titan builds",
+   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+  ]
+ },
+ "Titan|Wormgod's roar": {
+  "m": [
+   [
+    "Hands-On",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Impact Induction",
+    "Impact Induction"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Void Weapon Surge",
+    "Innervation",
+    "Invigoration"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Titan builds",
+   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+  ]
+ },
+ "Titan|Arc overload": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Kinetic Siphon"
+   ],
+   [
+    "Harmonic Dexterity",
+    "Harmonic Dexterity",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Arc Weapon Surge",
+    "Arc Weapon Surge",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Titan builds",
+   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+  ]
+ },
+ "Titan|Choir War Rig": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Melee Font",
+    "Impact Induction"
+   ],
+   [
+    "Concussive Dampener",
+    "Void Ammo Generation"
+   ],
+   [
+    "Weapons Font",
+    "Weapons Font",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Titan builds",
+   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+  ]
+ },
+ "Titan|Shatter Behemoth": {
+  "m": [
+   [
+    "Hands-On",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Melee Kickstart",
+    "Impact Induction",
+    "Momentum Transfer"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Elemental Charge",
+    "Stasis Weapon Surge",
+    "Innervation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Special Finisher"
+   ]
+  ],
+  "src": [
+   "GameRant Stasis Titan guide",
+   "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
+  ]
+ },
+ "Titan|Banner of War": {
+  "m": [
+   [
+    "Hands-On",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Melee Damage Resistance",
+    "Concussive Dampener"
+   ],
+   [
+    "Absolution",
+    "Invigoration",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Outreach"
+   ]
+  ],
+  "src": null
+ },
+ "Titan|Crucible rush": {
+  "m": [
+   [
+    "Kinetic Targeting",
+    "Harmonic Targeting"
+   ],
+   [
+    "Impact Induction",
+    "Harmonic Dexterity",
+    "Kinetic Dexterity"
+   ],
+   [
+    "Unflinching Kinetic Aim",
+    "Unflinching Harmonic Aim"
+   ],
+   [
+    "Kinetic Holster",
+    "Harmonic Holster",
+    "Invigoration"
+   ],
+   [
+    "Reaper",
+    "Distribution",
+    "Outreach"
+   ]
+  ],
+  "src": [
+   "a Mobalytics Arc Titan PvP build",
+   "https://mobalytics.gg/destiny-2/profile/stone-gun-9nbu6w/builds/2f7992c0-3568-4b7a-bc0d-e4535922edcb"
+  ]
+ },
+ "Titan|Doom Fang sentinel": {
+  "m": [
+   [
+    "Hands-On",
+    "Super Font",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Void Weapon Surge",
+    "Invigoration",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Distribution",
+    "Outreach"
+   ]
+  ],
+  "src": [
+   "GAMES.GG Void Titan guide",
+   "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-void-titan-build-guide/"
+  ]
+ },
+ "Titan|Star-Eater super burst": {
+  "m": [
+   [
+    "Hands-On",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Void Ammo Generation"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Invigoration"
+   ],
+   [
+    "Powerful Attraction",
+    "Bomber",
+    "Outreach"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Titan builds",
+   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+  ]
+ },
+ "Titan|Ice Breaker Behemoth": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Solar Siphon"
+   ],
+   [
+    "Melee Kickstart",
+    "Impact Induction"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Elemental Charge",
+    "Solar Weapon Surge"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Special Finisher"
+   ]
+  ],
+  "src": [
+   "GameRant Stasis Titan guide",
+   "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
+  ]
+ },
+ "Titan|Sunspot support": {
+  "m": [
+   [
+    "Hands-On",
+    "Ashes to Assets",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Firepower"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Distribution",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Titan|Thunderclap storm": {
+  "m": [
+   [
+    "Hands-On",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Melee Damage Resistance",
+    "Concussive Dampener"
+   ],
+   [
+    "Absolution",
+    "Invigoration",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Outreach"
+   ]
+  ],
+  "src": null
+ },
+ "Hunter|Crackshot Gunslinger": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Focusing Strike",
+    "Bolstering Detonation",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Solar Weapon Surge",
+    "Solar Weapon Surge",
+    "Insulation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Outreach"
+   ]
+  ],
+  "src": null
+ },
+ "Hunter|Nighthawk burst": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Hands-On",
+    "Harmonic Siphon"
+   ],
+   [
+    "Harmonic Loader",
+    "Harmonic Dexterity",
+    "Bolstering Detonation"
+   ],
+   [
+    "Charged Up",
+    "Concussive Dampener",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Solar Weapon Surge",
+    "Solar Weapon Surge",
+    "Innervation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Special Finisher"
+   ]
+  ],
+  "src": null
+ },
+ "Hunter|Combination Blow loop": {
+  "m": [
+   [
+    "Hands-On",
+    "Dynamo"
+   ],
+   [
+    "Melee Font",
+    "Heavy Handed"
+   ],
+   [
+    "Melee Damage Resistance",
+    "Concussive Dampener"
+   ],
+   [
+    "Absolution",
+    "Recuperation",
+    "Invigoration"
+   ],
+   [
+    "Powerful Attraction",
+    "Bomber",
+    "Special Finisher"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Gyrfalcon volatile": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Super Font",
+    "Harmonic Siphon"
+   ],
+   [
+    "Grenade Font",
+    "Harmonic Loader",
+    "Bolstering Detonation"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Weapons Font",
+    "Void Weapon Surge",
+    "Recuperation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Threaded Specter": {
+  "m": [
+   [
+    "Hands-On",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Impact Induction",
+    "Focusing Strike",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Strand Weapon Surge",
+    "Strand Weapon Surge",
+    "Recuperation"
+   ],
+   [
+    "Powerful Attraction",
+    "Proximity Ward",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Skip grenade storm": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Innervation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Hunter|Duskfield support": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Grenade Font",
+    "Impact Induction",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Weapons Font",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Crucible gunslinger": {
+  "m": [
+   [
+    "Kinetic Targeting",
+    "Harmonic Targeting"
+   ],
+   [
+    "Grenade Font",
+    "Impact Induction"
+   ],
+   [
+    "Unflinching Kinetic Aim",
+    "Unflinching Kinetic Aim"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Innervation"
+   ],
+   [
+    "Reaper",
+    "Distribution",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "High Ground Gaming’s Hunter PvP guide",
+   "https://www.highgroundgaming.com/best-pvp-hunter-build-destiny-2/"
+  ]
+ },
+ "Hunter|Gift of the Tempest": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Hands-On",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Kinetic Weapon Surge",
+    "Absolution",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Special Finisher"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Fealty shatter": {
+  "m": [
+   [
+    "Hands-On",
+    "Hands-On",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Charged Up",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Elemental Charge",
+    "Absolution",
+    "Better Already"
+   ],
+   [
+    "Time Dilation",
+    "Reaper",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "GAMES.GG Stasis Hunter guide",
+   "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-stasis-hunter-build-guide/"
+  ]
+ },
+ "Hunter|Transcendent tank": {
+  "m": [
+   [
+    "Void Siphon",
+    "Super Font"
+   ],
+   [
+    "Heavy Handed",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Void Scavenger",
+    "Recuperation"
+   ],
+   [
+    "Class Font",
+    "Powerful Attraction",
+    "Special Finisher"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Assassin's knife": {
+  "m": [
+   [
+    "Hands-On",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Melee Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Stacks on Stacks",
+    "Solar Weapon Surge"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Hunter builds",
+   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+  ]
+ },
+ "Hunter|Galanor barrage": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Hands-On",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Harmonic Loader",
+    "Focusing Strike"
+   ],
+   [
+    "Charged Up",
+    "Concussive Dampener",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Solar Weapon Surge",
+    "Solar Weapon Surge",
+    "Invigoration"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Outreach"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Getaway turrets": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Kinetic Siphon",
+    "Special Ammo Scout"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Kinetic Weapon Surge",
+    "Better Already"
+   ],
+   [
+    "Distribution",
+    "Reaper"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Well damage phase": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Powerful Friends",
+    "Radiant Light"
+   ],
+   [
+    "Arc Loader",
+    "Arc Dexterity"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Arc Weapon Surge",
+    "Arc Weapon Surge"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Soul Siphon": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Super Font",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Void Weapon Surge",
+    "Innervation"
+   ],
+   [
+    "Distribution",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Stormtrance loop": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Super Font",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Absolution",
+    "Better Already",
+    "Innervation"
+   ],
+   [
+    "Distribution",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Feed the swarm": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Bolstering Detonation",
+    "Focusing Strike"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Better Already",
+    "Innervation"
+   ],
+   [
+    "Distribution",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Frozen garden": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Elemental Charge",
+    "Absolution",
+    "Innervation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Crucible Dawnblade": {
+  "m": [
+   [
+    "Kinetic Targeting",
+    "Harmonic Targeting"
+   ],
+   [
+    "Impact Induction",
+    "Momentum Transfer",
+    "Harmonic Dexterity"
+   ],
+   [
+    "Unflinching Kinetic Aim",
+    "Unflinching Kinetic Aim"
+   ],
+   [
+    "Kinetic Holster",
+    "Innervation",
+    "Invigoration"
+   ],
+   [
+    "Reaper",
+    "Distribution",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Infinite Chaos": {
+  "m": [
+   [
+    "Hands-On",
+    "Hands-On",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Heavy Handed"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Absolution",
+    "Better Already"
+   ],
+   [
+    "Distribution",
+    "Reaper"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Hellfire melee": {
+  "m": [
+   [
+    "Super Font",
+    "Heavy Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Focusing Strike",
+    "Bolstering Detonation"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance"
+   ],
+   [
+    "Kinetic Weapon Surge",
+    "Kinetic Weapon Surge"
+   ],
+   [
+    "Time Dilation",
+    "Time Dilation"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Eunoia hellions": {
+  "m": [
+   [
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Grenade Font",
+    "Focusing Strike"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Solar Weapon Surge",
+    "Better Already"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   "blueberries.gg Warlock builds",
+   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+  ]
+ },
+ "Warlock|Weavewalk survivor": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ },
+ "Warlock|Contraverse devour": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Grenade Font"
+   ],
+   [
+    "Concussive Dampener",
+    "Charged Up"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Distribution",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": null
+ }
+}

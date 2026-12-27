@@ -40,6 +40,14 @@ js=js[:js.index(a)]+'if(o.n)v=PC.guns();'+js[js.index(b)+len(b):]
 # the guns come before the DIM instructions, so they aren't at the bottom of the page
 js=patch(js,'return PC.panel(n)+','return PC.panel(n)+v+')
 js=patch(js,"in your own private list.</p>'}</div>${v}`}","in your own private list.</p>'}</div>`}")
+# armour mods: every starter build has its own, they're listed with the build, and picking a build brings them along
+js=patch(js,'arm:[],mods:{},got:{},note:p.how}','arm:[],mods:PC.modsOf(p),got:{},note:p.how}')
+js=patch(js,'b.asp=[...p.asp];b.frag=[...p.frag];const e=exo(b)','b.asp=[...p.asp];b.frag=[...p.frag];b.mods=PC.modsOf(p);const e=exo(b)')
+js=patch(js,'</p></details><p>${esc(p.how)}</p>','</p></details>${PC.starter(p)}<p>${esc(p.how)}</p>')
+js=patch(js,'${PS[b.q]}</span>${progbar(b)}','${PS[b.q]}</span>${progbar(b)}${PC.modBox(b)}')
+js=patch(js,'<details><summary>Armour mods</summary>','${PC.edMods(b)}<details><summary>Choose the mods yourself</summary>')
+js=patch(js,"${b.set2}`:''),'Stats: '+","${b.set2}`:''),PC.modText(b),'Stats: '+")
+js=patch(js,'<div class="acts"><button class="go" data-act="useact"','${PC.modBox(b)}<div class="acts"><button class="go" data-act="useact"')
 # app.js keeps everything inside one { } block, so the sign-in code goes at the top of that block
 if js.count('\n{\n')+js.startswith('{\n')!=1:raise SystemExit('The web app changed: no single opening block')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1
@@ -65,6 +73,20 @@ for i,u in enumerate(dict.fromkeys(re.findall(r'url\((https[^)]+)\)',css))):
 wr('font.css',css)
 # item numbers
 I=json.load(open(items,encoding='utf-8'));J=lambda f:json.loads(rd(f+'.json'))
+# each starter build's mods. A piece holds 10 energy and the stat mod takes 3, so what the game no longer has, or no longer fits, is left off
+MODS=json.load(open(os.path.join(here,'tools','build_mods.json'),encoding='utf-8'));COST={(m['s'],m['n']):m['e'] for m in J('mods')};PS=J('presets')
+for p in PS:
+    m=MODS.pop(p['c']+'|'+p['n'],None)
+    if not m:print('WARNING: no armour mods for the starter build',p['c'],p['n']);continue
+    p['md'],p['ms']=[],m['src']
+    for s,l in enumerate(m['m']):
+        fit=[]
+        for n in l:
+            if (s,n) in COST and len(fit)<3 and sum(COST[s,x] for x in fit)+COST[s,n]<=7:fit.append(n)
+            else:print('WARNING: left',n,'off',p['c'],p['n'])
+        p['md'].append(fit)
+if MODS:print('WARNING: armour mods for builds that no longer exist:',', '.join(MODS))
+wr('presets.json',json.dumps(PS,ensure_ascii=False,separators=(',',':')))
 low=lambda n:re.sub(r'^enhanced ','',re.sub(r' enhanced$','',(n or '').strip().replace('’',"'").replace('‘',"'"),flags=re.I),flags=re.I).strip().lower()
 strip=lambda n:re.sub(r' \((Adept|Timelost|Harrowed)\)$','',n or '').strip()
 W,byn={},{}
