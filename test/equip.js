@@ -52,6 +52,13 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
   for (const p of presets) { assert(p.md?.length === 5 && p.md.every(l => l.length > 1), `${p.n} has no mods`); const c = CLS.indexOf(p.c), kitd = [3, 4, 5, 6, 7].map(s => mk(g(s, c), 'vault')), W = world1(c, kitd);
     r = await go(W, { char: 'c' + c, items: kitd.map(i => i.id), mods: p.md.map(l => [STAT[p.pr[0]] + ' Mod', ...l]) }); assert.deepEqual(r.problems, [], p.n);
     kitd.forEach((i, k) => { const on = i.sockets.map(h => H.plug[h][0]); for (const n of new Set(p.md[k])) assert.equal(on.filter(x => x === n).length, p.md[k].filter(x => x === n).length, `${n} on ${p.n}`); assert(on.includes(STAT[p.pr[0]] + ' Mod')); }); }
+  // and each one does something: checked against tested numbers for what every mod needs
+  for (const p of presets) { const all = p.md.flat(), has = n => all.includes(n), decays = all.some(n => /Font$|Weapon Surge$/.test(n)), kick = all.some(n => /(Grenade|Melee|Utility) Kickstart$/.test(n));
+    assert(p.mw && p.ms?.length && p.ms.every(s => /^https:/.test(s[1])), `${p.n}: no reason or source for its mods`);
+    if (p.gren === 'Healing Grenade') for (const n of ['Firepower', 'Ashes to Assets', 'Momentum Transfer', 'Bolstering Detonation']) assert(!has(n), `${p.n}: ${n} needs a grenade that does damage`);
+    if (has('Time Dilation')) assert(decays, `${p.n}: Time Dilation has no charge to stretch`);
+    for (const n of ['Charged Up', 'Stacks on Stacks', 'Elemental Charge']) if (has(n)) assert(decays || kick, `${p.n}: nothing uses the charge from ${n}`);
+    assert(!(kick && decays), `${p.n}: a Kickstart empties the charge a Font or Surge needs`); assert(all.filter(n => n === 'Better Already').length < 2, `${p.n}: a second Better Already does nothing`); }
   console.log(presets.length, 'sets of armour mods went on');
   console.log('EQUIP TEST PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

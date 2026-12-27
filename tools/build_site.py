@@ -78,7 +78,7 @@ MODS=json.load(open(os.path.join(here,'tools','build_mods.json'),encoding='utf-8
 for p in PS:
     m=MODS.pop(p['c']+'|'+p['n'],None)
     if not m:print('WARNING: no armour mods for the starter build',p['c'],p['n']);continue
-    p['md'],p['ms']=[],m['src']
+    p['md'],p['ms'],p['mw']=[],m['src'],m['why']
     for s,l in enumerate(m['m']):
         fit=[]
         for n in l:

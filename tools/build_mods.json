@@ -3,31 +3,45 @@
   "m": [
    [
     "Hands-On",
-    "Kinetic Siphon"
+    "Kinetic Siphon",
+    "Harmonic Siphon"
    ],
    [
     "Heavy Handed",
-    "Grenade Font"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
     "Absolution",
-    "Better Already",
+    "Invigoration",
     "Recuperation"
    ],
    [
-    "Powerful Attraction",
     "Outreach",
-    "Bomber"
+    "Outreach",
+    "Reaper"
    ]
   ],
   "src": [
-   "blueberries.gg Titan builds",
-   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+   ],
+   [
+    "KittySixx13, 2025",
+    "https://mobalytics.gg/destiny-2/profile/kittysixx13-5naf44/builds/add250ba-2b27-41f1-852b-0c8683596ab4"
+   ],
+   [
+    "RichDagger, March 2026",
+    "https://mobalytics.gg/destiny-2/profile/rich-dagger-oxjyan/builds/b9d675c0-fee5-408a-b5b9-d191f11e2b14"
+   ]
+  ],
+  "why": "Melee kills drop orbs, and every orb hands energy back to your melee and your other abilities. Two Outreach mods refill the melee from your barricade."
  },
  "Titan|Wormgod's roar": {
   "m": [
@@ -43,10 +57,11 @@
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
-    "Void Weapon Surge",
+    "Absolution",
     "Innervation",
     "Invigoration"
    ],
@@ -57,24 +72,32 @@
    ]
   ],
   "src": [
-   "blueberries.gg Titan builds",
-   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+   ],
+   [
+    "Lkismusic, June 2026",
+    "https://mobalytics.gg/destiny-2/profile/lkismusic-a4uek0/builds/673180b3-c614-4aeb-855b-eb06ff525436"
+   ]
+  ],
+  "why": "Hammer kills fill your Super and drop orbs, and the orbs refill your abilities. Void Weapon Surge came out because it only lifts Tractor Cannon’s own shots."
  },
  "Titan|Arc overload": {
   "m": [
    [
-    "Special Ammo Finder",
-    "Kinetic Siphon"
+    "Super Font",
+    "Dynamo",
+    "Harmonic Siphon"
    ],
    [
-    "Harmonic Dexterity",
-    "Harmonic Dexterity",
-    "Harmonic Loader"
+    "Heavy Handed",
+    "Harmonic Loader",
+    "Harmonic Dexterity"
    ],
    [
-    "Concussive Dampener",
     "Charged Up",
+    "Concussive Dampener",
     "Harmonic Ammo Generation"
    ],
    [
@@ -84,13 +107,21 @@
    ],
    [
     "Time Dilation",
-    "Powerful Attraction"
+    "Powerful Attraction",
+    "Outreach"
    ]
   ],
   "src": [
-   "blueberries.gg Titan builds",
-   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+   ],
+   [
+    "GameRant, July 2026",
+    "https://gamerant.com/destiny-2-best-arc-titan-build-monument-of-triumph-update/"
+   ]
+  ],
+  "why": "Two Arc surges lift Anarchy, Charged Up and Time Dilation keep them running, and Super Font brings Thundercrash back sooner."
  },
  "Titan|Choir War Rig": {
   "m": [
@@ -101,26 +132,36 @@
    ],
    [
     "Melee Font",
-    "Impact Induction"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Void Ammo Generation"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Weapons Font",
-    "Weapons Font",
+    "Void Weapon Surge",
+    "Void Weapon Surge",
     "Recuperation"
    ],
    [
     "Time Dilation",
-    "Powerful Attraction"
+    "Powerful Attraction",
+    "Proximity Ward"
    ]
   ],
   "src": [
-   "blueberries.gg Titan builds",
-   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+   ],
+   [
+    "Multicellular, March 2026",
+    "https://mobalytics.gg/destiny-2/profile/grim-golem-dopqb0/builds/e9a662cb-5327-4d8b-b79f-249aea042392"
+   ]
+  ],
+  "why": "Everything feeds Choir of One: more ammo for it, and two Void surges that also lift your sword."
  },
  "Titan|Shatter Behemoth": {
   "m": [
@@ -130,13 +171,14 @@
     "Harmonic Siphon"
    ],
    [
-    "Melee Kickstart",
+    "Heavy Handed",
     "Impact Induction",
     "Momentum Transfer"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
     "Elemental Charge",
@@ -150,37 +192,51 @@
    ]
   ],
   "src": [
-   "GameRant Stasis Titan guide",
-   "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
-  ]
+   [
+    "GameRant, 2026",
+    "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
+   ]
+  ],
+  "why": "Stasis shards fill your armour charge, and the surge spends it on your Stasis guns. The guide’s Melee Kickstart came out because it empties the charge the surge needs."
  },
  "Titan|Banner of War": {
   "m": [
    [
-    "Hands-On",
     "Special Ammo Finder",
+    "Heavy Ammo Finder",
     "Harmonic Siphon"
    ],
    [
     "Heavy Handed",
-    "Melee Font"
+    "Heavy Handed"
    ],
    [
     "Melee Damage Resistance",
-    "Concussive Dampener"
+    "Concussive Dampener",
+    "Harmonic Ammo Generation"
    ],
    [
-    "Absolution",
-    "Invigoration",
+    "Elemental Charge",
+    "Strand Weapon Surge",
     "Recuperation"
    ],
    [
     "Time Dilation",
-    "Powerful Attraction",
-    "Outreach"
+    "Reaper",
+    "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "Mobalytics Banner of War build, 2025",
+    "https://mobalytics.gg/destiny-2/profile/ca26f6c4-43e7-4dea-bb94-478009e56fc5/builds/29af9be6-0b25-42d0-bdc1-ea37a03c4b41"
+   ],
+   [
+    "Profane, 2025",
+    "https://mobalytics.gg/destiny-2/builds/titan/strand/profane-ultimate-banner-of-war"
+   ]
+  ],
+  "why": "You are always punching, so two Heavy Handed mods make orbs faster. Tangles refill the charge that powers the Strand surge for Barrow-Dyad."
  },
  "Titan|Crucible rush": {
   "m": [
@@ -209,9 +265,12 @@
    ]
   ],
   "src": [
-   "a Mobalytics Arc Titan PvP build",
-   "https://mobalytics.gg/destiny-2/profile/stone-gun-9nbu6w/builds/2f7992c0-3568-4b7a-bc0d-e4535922edcb"
-  ]
+   [
+    "Mobalytics PvP build",
+    "https://mobalytics.gg/destiny-2/profile/stone-gun-9nbu6w/builds/2f7992c0-3568-4b7a-bc0d-e4535922edcb"
+   ]
+  ],
+  "why": "Steadier aim and faster swaps for The Last Word and your shotgun. The class item gives ability energy when you Thruster near someone."
  },
  "Titan|Doom Fang sentinel": {
   "m": [
@@ -222,11 +281,13 @@
    ],
    [
     "Heavy Handed",
-    "Melee Font"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
     "Void Weapon Surge",
@@ -240,9 +301,16 @@
    ]
   ],
   "src": [
-   "GAMES.GG Void Titan guide",
-   "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-void-titan-build-guide/"
-  ]
+   [
+    "GAMES.GG, 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-void-titan-build-guide/"
+   ],
+   [
+    "High Ground Gaming, 2024",
+    "https://www.highgroundgaming.com/destiny-2-doom-fang-pauldron-void-titan-build-guide/"
+   ]
+  ],
+  "why": "Hands-On and Super Font bring Sentinel Shield back faster. The guide’s Melee Font came out because it is wasted once your Melee stat reaches the 200 limit."
  },
  "Titan|Star-Eater super burst": {
   "m": [
@@ -253,11 +321,13 @@
    ],
    [
     "Heavy Handed",
+    "Impact Induction",
     "Harmonic Loader"
    ],
    [
     "Concussive Dampener",
-    "Void Ammo Generation"
+    "Melee Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
     "Absolution",
@@ -265,33 +335,48 @@
     "Invigoration"
    ],
    [
+    "Reaper",
     "Powerful Attraction",
-    "Bomber",
     "Outreach"
    ]
   ],
   "src": [
-   "blueberries.gg Titan builds",
-   "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-titan-builds/"
+   ],
+   [
+    "KittySixx13, 2025",
+    "https://mobalytics.gg/destiny-2/profile/kittysixx13-5naf44/builds/add250ba-2b27-41f1-852b-0c8683596ab4"
+   ],
+   [
+    "RichDagger, March 2026",
+    "https://mobalytics.gg/destiny-2/profile/rich-dagger-oxjyan/builds/b9d675c0-fee5-408a-b5b9-d191f11e2b14"
+   ]
+  ],
+  "why": "Star-Eater needs a pile of orbs before you cast, so Heavy Handed and Reaper make them and Powerful Attraction pulls them in."
  },
  "Titan|Ice Breaker Behemoth": {
   "m": [
    [
     "Special Ammo Finder",
-    "Solar Siphon"
+    "Solar Siphon",
+    "Harmonic Siphon"
    ],
    [
-    "Melee Kickstart",
-    "Impact Induction"
+    "Heavy Handed",
+    "Impact Induction",
+    "Harmonic Loader"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
     "Elemental Charge",
-    "Solar Weapon Surge"
+    "Solar Weapon Surge",
+    "Invigoration"
    ],
    [
     "Reaper",
@@ -300,37 +385,52 @@
    ]
   ],
   "src": [
-   "GameRant Stasis Titan guide",
-   "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
-  ]
+   [
+    "GameRant, 2026",
+    "https://gamerant.com/destiny-2-best-stasis-titan-build-monument-of-triumph-update/"
+   ]
+  ],
+  "why": "Stasis shards fill your armour charge and the Solar surge spends it on Ice Breaker. The guide’s Melee Kickstart came out because it empties that charge."
  },
  "Titan|Sunspot support": {
   "m": [
    [
     "Hands-On",
-    "Ashes to Assets",
+    "Hands-On",
     "Harmonic Siphon"
    ],
    [
     "Heavy Handed",
-    "Firepower"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
     "Absolution",
-    "Innervation",
+    "Invigoration",
     "Recuperation"
    ],
    [
-    "Distribution",
-    "Powerful Attraction",
-    "Bomber"
+    "Outreach",
+    "Outreach",
+    "Reaper"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "KittySixx13, 2025",
+    "https://mobalytics.gg/destiny-2/profile/kittysixx13-5naf44/builds/d4706f74-64c0-41e2-a851-699b012528c9"
+   ],
+   [
+    "GAMES.GG, August 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-solar-titan-build-guide/"
+   ]
+  ],
+  "why": "Your hammer does the work, so both Hands-On mods and the arms reward hitting with it. Healing Grenades do no damage, so mods that need grenade hits are left out."
  },
  "Titan|Thunderclap storm": {
   "m": [
@@ -341,40 +441,52 @@
    ],
    [
     "Heavy Handed",
-    "Melee Font"
+    "Melee Kickstart"
    ],
    [
+    "Concussive Dampener",
     "Melee Damage Resistance",
-    "Concussive Dampener"
+    "Harmonic Resistance"
    ],
    [
+    "Elemental Charge",
     "Absolution",
-    "Invigoration",
     "Recuperation"
    ],
    [
-    "Time Dilation",
-    "Powerful Attraction",
-    "Outreach"
+    "Reaper",
+    "Distribution",
+    "Special Finisher"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "WorthySun, August 2026",
+    "https://mobalytics.gg/destiny-2/profile/worthy-sun-2n22da/builds/0ed4661b-4ddc-4b27-8c13-c1f0f0ee788d"
+   ],
+   [
+    "Engineeeer",
+    "https://mobalytics.gg/destiny-2/profile/shiny-blade-48sc0n/builds/bc5a8d75-a7af-4af9-80ed-dde509e431f1"
+   ]
+  ],
+  "why": "Ionic Traces fill your armour charge, and Melee Kickstart turns it straight back into another Thunderclap."
  },
  "Hunter|Crackshot Gunslinger": {
   "m": [
    [
+    "Dynamo",
     "Heavy Ammo Finder",
-    "Special Ammo Finder",
     "Harmonic Siphon"
    ],
    [
+    "Heavy Handed",
     "Focusing Strike",
-    "Bolstering Detonation",
     "Harmonic Loader"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
     "Solar Weapon Surge",
@@ -387,19 +499,25 @@
     "Outreach"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "GAMES.GG, July 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-solar-hunter-build-guide/"
+   ]
+  ],
+  "why": "You dodge all the time, so Dynamo turns dodges into Super and Focusing Strike and Insulation refill the dodge. Healing Grenades do no damage, so grenade-hit mods are left out."
  },
  "Hunter|Nighthawk burst": {
   "m": [
    [
+    "Super Font",
     "Special Ammo Finder",
-    "Hands-On",
     "Harmonic Siphon"
    ],
    [
-    "Harmonic Loader",
-    "Harmonic Dexterity",
-    "Bolstering Detonation"
+    "Heavy Handed",
+    "Impact Induction",
+    "Harmonic Dexterity"
    ],
    [
     "Charged Up",
@@ -409,15 +527,29 @@
    [
     "Solar Weapon Surge",
     "Solar Weapon Surge",
-    "Innervation"
+    "Recuperation"
    ],
    [
     "Time Dilation",
     "Powerful Attraction",
-    "Special Finisher"
+    "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "LFCarry, November 2026",
+    "https://lfcarry.com/guides/destiny-2-prismatic-hunter-build"
+   ],
+   [
+    "Luckymec, 2024",
+    "https://mobalytics.gg/destiny-2/builds/hunter/prismatic/luckymec-celestial-nighthawk"
+   ],
+   [
+    "Profane, 2025",
+    "https://mobalytics.gg/destiny-2/builds/hunter/prismatic/profane-celestial-prismatic-hunter"
+   ]
+  ],
+  "why": "All three guides stack Solar surges, which lift both Still Hunt and your Solar rocket. Two is what fits. Super Font brings Golden Gun back sooner."
  },
  "Hunter|Combination Blow loop": {
   "m": [
@@ -426,48 +558,18 @@
     "Dynamo"
    ],
    [
-    "Melee Font",
-    "Heavy Handed"
-   ],
-   [
-    "Melee Damage Resistance",
-    "Concussive Dampener"
-   ],
-   [
-    "Absolution",
-    "Recuperation",
-    "Invigoration"
-   ],
-   [
-    "Powerful Attraction",
-    "Bomber",
-    "Special Finisher"
-   ]
-  ],
-  "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
- },
- "Hunter|Gyrfalcon volatile": {
-  "m": [
-   [
-    "Heavy Ammo Finder",
-    "Super Font",
-    "Harmonic Siphon"
-   ],
-   [
-    "Grenade Font",
-    "Harmonic Loader",
-    "Bolstering Detonation"
+    "Heavy Handed",
+    "Impact Induction",
+    "Impact Induction"
    ],
    [
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
-    "Weapons Font",
-    "Void Weapon Surge",
+    "Absolution",
+    "Innervation",
     "Recuperation"
    ],
    [
@@ -477,69 +579,132 @@
    ]
   ],
   "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
- },
- "Hunter|Threaded Specter": {
-  "m": [
    [
-    "Hands-On",
-    "Heavy Ammo Finder",
-    "Harmonic Siphon"
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
    ],
    [
-    "Impact Induction",
-    "Focusing Strike",
-    "Harmonic Loader"
-   ],
-   [
-    "Concussive Dampener",
-    "Melee Damage Resistance"
-   ],
-   [
-    "Strand Weapon Surge",
-    "Strand Weapon Surge",
-    "Recuperation"
-   ],
-   [
-    "Powerful Attraction",
-    "Proximity Ward",
-    "Bomber"
+    "Divide, June 2026",
+    "https://mobalytics.gg/destiny-2/profile/fierce-sun-icppql/builds/ab13537e-d624-4bd6-ad64-5c2d3dafece0"
    ]
   ],
-  "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
+  "why": "The dodge already refills your melee, so the mods put the spare energy into your grapple and your Super, and orbs heal you."
  },
- "Hunter|Skip grenade storm": {
+ "Hunter|Gyrfalcon volatile": {
   "m": [
    [
-    "Ashes to Assets",
+    "Dynamo",
     "Heavy Ammo Finder",
     "Harmonic Siphon"
    ],
    [
     "Firepower",
-    "Grenade Font"
+    "Bolstering Detonation",
+    "Harmonic Loader"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Absolution",
-    "Innervation",
-    "Innervation"
+    "Void Weapon Surge",
+    "Void Weapon Surge",
+    "Recuperation"
    ],
    [
-    "Reaper",
+    "Time Dilation",
     "Powerful Attraction",
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ],
+   [
+    "W1ze3yes, 2025",
+    "https://mobalytics.gg/destiny-2/profile/shiny-dagger-tch56f/builds/f0fc8c37-5351-4a6b-8763-cb9741170aae"
+   ]
+  ],
+  "why": "Two Void surges lift Graviton Lance and your sword. Grenade hits refill your dodge, and the dodge refills your grenade and your Super."
+ },
+ "Hunter|Threaded Specter": {
+  "m": [
+   [
+    "Hands-On",
+    "Dynamo",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Impact Induction",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Melee Damage Resistance",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Strand Weapon Surge",
+    "Strand Weapon Surge",
+    "Recuperation"
+   ],
+   [
+    "Time Dilation",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ],
+   [
+    "Engineeeer, 2025",
+    "https://mobalytics.gg/destiny-2/profile/shiny-blade-48sc0n/builds/a0b30d59-192f-489c-89b5-b614e5f8394c"
+   ]
+  ],
+  "why": "Two Strand surges lift Barrow-Dyad and your machine gun, with orbs from melees and Strand kills to keep them charged."
+ },
+ "Hunter|Skip grenade storm": {
+  "m": [
+   [
+    "Ashes to Assets",
+    "Ashes to Assets",
+    "Harmonic Siphon"
+   ],
+   [
+    "Firepower",
+    "Momentum Transfer",
+    "Bolstering Detonation"
+   ],
+   [
+    "Concussive Dampener",
+    "Solar Resistance",
+    "Harmonic Resistance"
+   ],
+   [
+    "Absolution",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Bomber",
+    "Bomber",
+    "Reaper"
+   ]
+  ],
+  "src": [
+   [
+    "Wynorrific, June 2026",
+    "https://mobalytics.gg/destiny-2/profile/bright-dagger-eo8604/builds/c0035119-0457-44fa-ae1d-652f0cc051bb"
+   ]
+  ],
+  "why": "Grenade hits refill your melee and your dodge, and the dodge refills your grenade. Grenade Font came out because it adds very little once your Grenade stat is near the 200 limit."
  },
  "Hunter|Duskfield support": {
   "m": [
@@ -554,24 +719,28 @@
     "Harmonic Loader"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Weapons Font",
+    "Elemental Charge",
     "Innervation",
     "Recuperation"
    ],
    [
-    "Reaper",
+    "Time Dilation",
     "Powerful Attraction",
     "Bomber"
    ]
   ],
   "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ]
+  ],
+  "why": "Stasis shards keep your armour charge full, and Grenade Font spends it on getting Duskfield back."
  },
  "Hunter|Crucible gunslinger": {
   "m": [
@@ -581,7 +750,8 @@
    ],
    [
     "Grenade Font",
-    "Impact Induction"
+    "Impact Induction",
+    "Harmonic Dexterity"
    ],
    [
     "Unflinching Kinetic Aim",
@@ -599,9 +769,12 @@
    ]
   ],
   "src": [
-   "High Ground Gaming’s Hunter PvP guide",
-   "https://www.highgroundgaming.com/best-pvp-hunter-build-destiny-2/"
-  ]
+   [
+    "High Ground Gaming PvP guide",
+    "https://www.highgroundgaming.com/best-pvp-hunter-build-destiny-2/"
+   ]
+  ],
+  "why": "Steadier aim with The Jade Rabbit, a quick swap to your shotgun, and your healing grenade back sooner."
  },
  "Hunter|Gift of the Tempest": {
   "m": [
@@ -612,11 +785,13 @@
    ],
    [
     "Heavy Handed",
-    "Melee Font"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
     "Kinetic Weapon Surge",
@@ -630,9 +805,16 @@
    ]
   ],
   "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ],
+   [
+    "GrimGun, January 2026",
+    "https://mobalytics.gg/destiny-2/profile/grim-gun-rw6oe0/builds/5fb09fe1-e320-4621-8375-b2dcb22fb557"
+   ]
+  ],
+  "why": "The Kinetic surge lifts Praxic Blade, and melee hits refill your dodge and grenade. Melee Font came out because it is wasted once your Melee stat reaches the 200 limit."
  },
  "Hunter|Fealty shatter": {
   "m": [
@@ -647,7 +829,8 @@
    ],
    [
     "Charged Up",
-    "Sniper Damage Resistance"
+    "Sniper Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
     "Elemental Charge",
@@ -661,9 +844,12 @@
    ]
   ],
   "src": [
-   "GAMES.GG Stasis Hunter guide",
-   "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-stasis-hunter-build-guide/"
-  ]
+   [
+    "GAMES.GG, 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-stasis-hunter-build-guide/"
+   ]
+  ],
+  "why": "Stasis shards fill your armour charge and Melee Font spends it on getting Withering Blade back."
  },
  "Hunter|Transcendent tank": {
   "m": [
@@ -673,11 +859,13 @@
    ],
    [
     "Heavy Handed",
-    "Grenade Font"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
     "Absolution",
@@ -691,50 +879,64 @@
    ]
   ],
   "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ]
+  ],
+  "why": "Orbs refill every ability, which is what fills Transcendence, and the chest keeps you alive up close. Void Siphon and Void Scavenger are there for Choir of One."
  },
  "Hunter|Assassin's knife": {
   "m": [
    [
     "Hands-On",
-    "Heavy Ammo Finder",
+    "Dynamo",
     "Harmonic Siphon"
    ],
    [
     "Heavy Handed",
-    "Melee Font"
+    "Impact Induction",
+    "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Melee Damage Resistance"
+    "Melee Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
-    "Stacks on Stacks",
-    "Solar Weapon Surge"
+    "Absolution",
+    "Solar Weapon Surge",
+    "Recuperation"
    ],
    [
     "Time Dilation",
-    "Powerful Attraction"
+    "Powerful Attraction",
+    "Bomber"
    ]
   ],
   "src": [
-   "blueberries.gg Hunter builds",
-   "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-hunter-builds/"
+   ],
+   [
+    "Darkmythic, February 2026",
+    "https://mobalytics.gg/destiny-2/profile/fresh-dagger-yltml5/builds/7d7b50a7-77e5-400b-932d-46c1ebcb4d69"
+   ]
+  ],
+  "why": "Knife kills drop orbs and refill your dodge and grenade, and the orbs heal you. The Solar surge lifts Sunshot. Melee Font came out because it is wasted once your Melee stat reaches the 200 limit."
  },
  "Hunter|Galanor barrage": {
   "m": [
    [
-    "Heavy Ammo Finder",
+    "Super Font",
     "Hands-On",
     "Harmonic Siphon"
    ],
    [
     "Heavy Handed",
-    "Harmonic Loader",
-    "Focusing Strike"
+    "Impact Induction",
+    "Harmonic Loader"
    ],
    [
     "Charged Up",
@@ -744,7 +946,7 @@
    [
     "Solar Weapon Surge",
     "Solar Weapon Surge",
-    "Invigoration"
+    "Recuperation"
    ],
    [
     "Time Dilation",
@@ -752,7 +954,17 @@
     "Outreach"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "Kharjo, August 2026",
+    "https://mobalytics.gg/destiny-2/profile/kharjo-aotnu5/builds/653eec9a-a5c0-4473-9e53-4e47914564ac"
+   ],
+   [
+    "Maxroll, 2024",
+    "https://maxroll.gg/destiny-2/build-guides/shards-of-galanor-solar-hunter-build"
+   ]
+  ],
+  "why": "Super Font and Hands-On bring Blade Barrage back sooner, and two Solar surges lift your rocket in between."
  },
  "Warlock|Getaway turrets": {
   "m": [
@@ -763,11 +975,13 @@
    ],
    [
     "Firepower",
-    "Grenade Font"
+    "Bolstering Detonation",
+    "Bolstering Detonation"
    ],
    [
-    "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Charged Up",
+    "Sniper Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
     "Absolution",
@@ -775,14 +989,22 @@
     "Better Already"
    ],
    [
-    "Distribution",
-    "Reaper"
+    "Time Dilation",
+    "Reaper",
+    "Bomber"
    ]
   ],
   "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "GAMES.GG, August 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-prismatic-warlock-build-guide/"
+   ]
+  ],
+  "why": "Your turrets count as grenades, so their hits refill your rift and their kills drop orbs. The Kinetic surge lifts Outbreak Perfected."
  },
  "Warlock|Well damage phase": {
   "m": [
@@ -796,50 +1018,68 @@
     "Arc Dexterity"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Resistance"
    ],
    [
     "Arc Weapon Surge",
-    "Arc Weapon Surge"
+    "Arc Weapon Surge",
+    "Recuperation"
    ],
    [
     "Time Dilation",
-    "Powerful Attraction"
+    "Powerful Attraction",
+    "Special Finisher"
    ]
   ],
   "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "GRNEYE, January 2026",
+    "https://mobalytics.gg/destiny-2/profile/iron-golem-8bco8q/builds/b5c37b34-19e2-4568-a86b-8b524e458774"
+   ]
+  ],
+  "why": "Two Arc surges for The Queenbreaker, plus Powerful Friends and Radiant Light, which give your team armour charge for their own surges."
  },
  "Warlock|Soul Siphon": {
   "m": [
    [
-    "Ashes to Assets",
-    "Super Font",
+    "Hands-On",
+    "Heavy Ammo Finder",
     "Harmonic Siphon"
    ],
    [
-    "Firepower",
-    "Grenade Font"
+    "Melee Font",
+    "Impact Induction",
+    "Bolstering Detonation"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Absolution",
     "Void Weapon Surge",
-    "Innervation"
+    "Absolution",
+    "Invigoration"
    ],
    [
-    "Distribution",
-    "Powerful Attraction",
+    "Time Dilation",
+    "Class Font",
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "Forenoon Moon, June 2026",
+    "https://mobalytics.gg/destiny-2/profile/rusty-dragon-ycs4gf/builds/9d70db75-5205-454c-94db-354dcd738d67"
+   ]
+  ],
+  "why": "Soul Siphon hits harder with a higher Melee stat, so Melee Font goes in. The Void surge lifts your guns, and Class Font gets the rift back sooner."
  },
  "Warlock|Stormtrance loop": {
   "m": [
@@ -849,25 +1089,32 @@
     "Harmonic Siphon"
    ],
    [
-    "Firepower",
-    "Grenade Font"
+    "Grenade Font",
+    "Firepower"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Absolution",
-    "Better Already",
-    "Innervation"
+    "Arc Weapon Surge",
+    "Elemental Charge",
+    "Better Already"
    ],
    [
-    "Distribution",
-    "Powerful Attraction",
-    "Bomber"
+    "Time Dilation",
+    "Proximity Ward",
+    "Special Finisher"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "GAMES.GG, July 2026",
+    "https://games.gg/destiny-2/guides/destiny-2-monument-of-triumph-arc-warlock-build-guide/"
+   ]
+  ],
+  "why": "You collect Ionic Traces all the time, and Elemental Charge turns them into the armour charge that Super Font, Grenade Font and the Arc surge run on."
  },
  "Warlock|Feed the swarm": {
   "m": [
@@ -879,47 +1126,17 @@
    [
     "Firepower",
     "Bolstering Detonation",
-    "Focusing Strike"
+    "Harmonic Loader"
    ],
    [
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Sniper Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
     "Absolution",
-    "Better Already",
-    "Innervation"
-   ],
-   [
-    "Distribution",
-    "Powerful Attraction",
-    "Bomber"
-   ]
-  ],
-  "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
- },
- "Warlock|Frozen garden": {
-  "m": [
-   [
-    "Ashes to Assets",
-    "Special Ammo Finder",
-    "Harmonic Siphon"
-   ],
-   [
-    "Firepower",
-    "Grenade Font"
-   ],
-   [
-    "Concussive Dampener",
-    "Charged Up"
-   ],
-   [
-    "Elemental Charge",
-    "Absolution",
-    "Innervation"
+    "Innervation",
+    "Recuperation"
    ],
    [
     "Reaper",
@@ -927,7 +1144,57 @@
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "KittySixx13, 2025",
+    "https://mobalytics.gg/destiny-2/profile/kittysixx13-5naf44/builds/1d7f1b6b-70cc-45dc-9ec3-4b2461518bb6"
+   ]
+  ],
+  "why": "Threadling kills drop orbs and fill your Super, and the orbs and your rift refill the grenade."
+ },
+ "Warlock|Frozen garden": {
+  "m": [
+   [
+    "Heavy Ammo Finder",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Grenade Kickstart",
+    "Impact Induction",
+    "Bolstering Detonation"
+   ],
+   [
+    "Charged Up",
+    "Concussive Dampener",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Elemental Charge",
+    "Innervation",
+    "Recuperation"
+   ],
+   [
+    "Reaper",
+    "Powerful Attraction",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   [
+    "George Johnson, 2025",
+    "https://mobalytics.gg/destiny-2/profile/e6a3a255-ba68-4105-9442-186e51879c49/builds/a1beaf94-ce4a-4ae2-baf5-50070ad7daed"
+   ],
+   [
+    "Maxroll, 2024",
+    "https://maxroll.gg/destiny-2/build-guides/osmiomancy-gloves-stasis-warlock-build"
+   ]
+  ],
+  "why": "Both guides use Grenade Kickstart: Stasis shards fill your armour charge, and planting a turret turns it back into grenade energy."
  },
  "Warlock|Crucible Dawnblade": {
   "m": [
@@ -937,17 +1204,17 @@
    ],
    [
     "Impact Induction",
-    "Momentum Transfer",
-    "Harmonic Dexterity"
+    "Harmonic Dexterity",
+    "Kinetic Dexterity"
    ],
    [
     "Unflinching Kinetic Aim",
-    "Unflinching Kinetic Aim"
+    "Unflinching Harmonic Aim"
    ],
    [
-    "Kinetic Holster",
-    "Innervation",
-    "Invigoration"
+    "Absolution",
+    "Recuperation",
+    "Innervation"
    ],
    [
     "Reaper",
@@ -955,9 +1222,59 @@
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "heyitsmina, 2024",
+    "https://mobalytics.gg/destiny-2/profile/iron-dragon-9a6ydb/builds/8cc9e14f-b105-4fb2-8592-022caad52078"
+   ],
+   [
+    "High Ground Gaming PvP guide, 2025",
+    "https://www.highgroundgaming.com/best-pvp-warlock-build-destiny-2/"
+   ]
+  ],
+  "why": "Steadier aim with Thorn and fast swaps to your shotgun. The rift gives a little energy back to everything."
  },
  "Warlock|Infinite Chaos": {
+  "m": [
+   [
+    "Hands-On",
+    "Special Ammo Finder",
+    "Harmonic Siphon"
+   ],
+   [
+    "Heavy Handed",
+    "Impact Induction",
+    "Harmonic Loader"
+   ],
+   [
+    "Concussive Dampener",
+    "Sniper Damage Resistance",
+    "Harmonic Ammo Generation"
+   ],
+   [
+    "Absolution",
+    "Arc Weapon Surge",
+    "Better Already"
+   ],
+   [
+    "Time Dilation",
+    "Reaper",
+    "Bomber"
+   ]
+  ],
+  "src": [
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "Luckymec, 2025",
+    "https://mobalytics.gg/destiny-2/profile/luckymec/builds/4e69404f-dac7-4426-a524-adc38460166d"
+   ]
+  ],
+  "why": "Melee kills and orbs fill Chaos Reach, and an Arc surge lifts Delicate Tomb and your rocket. Reaper makes one more orb after each rift."
+ },
+ "Warlock|Hellfire melee": {
   "m": [
    [
     "Hands-On",
@@ -966,74 +1283,57 @@
    ],
    [
     "Heavy Handed",
-    "Heavy Handed"
+    "Melee Font"
    ],
    [
-    "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Charged Up",
+    "Melee Damage Resistance",
+    "Harmonic Resistance"
    ],
    [
     "Absolution",
-    "Absolution",
-    "Better Already"
-   ],
-   [
-    "Distribution",
-    "Reaper"
-   ]
-  ],
-  "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
- },
- "Warlock|Hellfire melee": {
-  "m": [
-   [
-    "Super Font",
-    "Heavy Ammo Finder",
-    "Harmonic Siphon"
-   ],
-   [
-    "Focusing Strike",
-    "Bolstering Detonation"
-   ],
-   [
-    "Concussive Dampener",
-    "Melee Damage Resistance"
-   ],
-   [
-    "Kinetic Weapon Surge",
-    "Kinetic Weapon Surge"
+    "Invigoration",
+    "Orbs of Restoration"
    ],
    [
     "Time Dilation",
-    "Time Dilation"
+    "Powerful Attraction",
+    "Outreach"
    ]
   ],
   "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "Apache Junction, 2025",
+    "https://mobalytics.gg/destiny-2/profile/fierce-mask-hr6nhr/builds/bb3b3ca9-c8d0-4940-a671-98eef131f606"
+   ]
+  ],
+  "why": "Melee Font and orbs keep the melees coming before and during Song of Flame. The guide’s Kinetic surges suit its Threat Level shotgun, which isn’t in this set-up."
  },
  "Warlock|Eunoia hellions": {
   "m": [
    [
     "Special Ammo Finder",
+    "Dynamo",
     "Harmonic Siphon"
    ],
    [
-    "Grenade Font",
+    "Heavy Handed",
+    "Impact Induction",
     "Focusing Strike"
    ],
    [
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Sniper Damage Resistance",
+    "Harmonic Ammo Generation"
    ],
    [
     "Absolution",
     "Solar Weapon Surge",
-    "Better Already"
+    "Insulation"
    ],
    [
     "Reaper",
@@ -1042,9 +1342,16 @@
    ]
   ],
   "src": [
-   "blueberries.gg Warlock builds",
-   "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
-  ]
+   [
+    "blueberries.gg",
+    "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+   ],
+   [
+    "Files, January 2026",
+    "https://mobalytics.gg/destiny-2/profile/shiny-shadow-6mhxmp/builds/278b2a5c-9cc7-46b1-b5e9-564267733d33"
+   ]
+  ],
+  "why": "Everything here brings Phoenix Dive back so Hellion keeps firing. Healing Grenades do no damage, so mods that need grenade hits are left out."
  },
  "Warlock|Weavewalk survivor": {
   "m": [
@@ -1055,30 +1362,42 @@
    ],
    [
     "Firepower",
-    "Grenade Font"
+    "Momentum Transfer",
+    "Bolstering Detonation"
    ],
    [
+    "Sniper Damage Resistance",
     "Concussive Dampener",
-    "Sniper Damage Resistance"
+    "Harmonic Ammo Generation"
    ],
    [
-    "Absolution",
-    "Innervation",
+    "Strand Weapon Surge",
+    "Strand Weapon Surge",
     "Recuperation"
    ],
    [
-    "Reaper",
+    "Time Dilation",
     "Powerful Attraction",
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "Dving, May 2026",
+    "https://dving.net/guides/destiny-2-best-warlock-builds-guide"
+   ],
+   [
+    "FreshStorm, May 2026",
+    "https://mobalytics.gg/destiny-2/profile/fresh-storm-3iqlqv/builds/80050eea-1382-48b4-ba48-8ae357792f73"
+   ]
+  ],
+  "why": "Weavewalk runs on melee energy, so Momentum Transfer earns it from grenade hits. Two Strand surges lift the guns that feed Verity’s Brow."
  },
  "Warlock|Contraverse devour": {
   "m": [
    [
     "Ashes to Assets",
-    "Special Ammo Finder",
+    "Heavy Ammo Finder",
     "Harmonic Siphon"
    ],
    [
@@ -1086,20 +1405,35 @@
     "Grenade Font"
    ],
    [
+    "Charged Up",
     "Concussive Dampener",
-    "Charged Up"
+    "Harmonic Resistance"
    ],
    [
     "Absolution",
     "Innervation",
-    "Recuperation"
+    "Innervation"
    ],
    [
-    "Distribution",
-    "Powerful Attraction",
+    "Time Dilation",
+    "Reaper",
     "Bomber"
    ]
   ],
-  "src": null
+  "src": [
+   [
+    "mrronit, 2025",
+    "https://mobalytics.gg/destiny-2/builds/warlock/void/mrronit-renegades-void-axion"
+   ],
+   [
+    "Maxroll, 2024",
+    "https://maxroll.gg/destiny-2/build-guides/contraverse-hold-void-warlock-build"
+   ],
+   [
+    "Profane, 2025",
+    "https://mobalytics.gg/destiny-2/builds/warlock/void/profane-the-perfect-contraverse"
+   ]
+  ],
+  "why": "Everything feeds the charged grenade: orbs, your rift and Grenade Font all bring it back sooner."
  }
 }

@@ -266,7 +266,7 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
   return`<ul class="mdl">${rows.map(([s,l])=>`<li><b>${s}</b><span class="kit">${l.map(([n,c,k])=>{const t=`${esc(n)}${c>1?` ×${c}`:''}`;return k<0?`<span>${t}</span>`:T('m',k,`${xp('mod',k,'s')||''}<span>${t}</span>`,'pn')}).join('')}</span></li>`).join('')}${all?`<li><b>All five</b><span>${esc(all)}</span></li>`:''}</ul>`}
  const modBox=(b,src='')=>picked(b)?`<details><summary>Armour mods</summary>${mods(b)}${src}</details>`:'';
  function starter(p){const l=mods({mods:modsOf(p),arm:SLOT.map(()=>({m:(p.pr||ord(p.q).join(''))[0]}))});
-  return l&&`<div class="mdb"><h4>Armour mods</h4>${l}<span class="src">${p.ms?`Adapted from <a href="${esc(p.ms[1])}" target="_blank" rel="noopener">${esc(p.ms[0])}</a> to fit 10 energy.`:'Picked by Claude to suit the build. Not play-tested.'}</span></div>`}
+  return l&&`<div class="mdb"><h4>Armour mods</h4>${l}<p class="why">${esc(p.mw)}</p><span class="src">Put together by Claude from ${p.ms.map(([n,u],i)=>`${i?i===p.ms.length-1?' and ':', ':''}<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}, for these guns and 10 energy. Not play-tested.</span></div>`}
  const edMods=b=>`<h3 style="margin-top:18px">Armour mods</h3>${mods(b)||'<p class="help">None picked yet.</p>'}<div class="acts"><button data-pc="sugmods">${picked(b)?'Go back to the suggested mods':'Suggest mods for me'}</button></div>`;
  const modText=b=>{if(!picked(b))return'';const{all,rows}=modRows(b);return'Armour mods: '+rows.map(([s,l])=>`${s}: ${l.map(([n,c])=>n+(c>1?` x${c}`:'')).join(', ')}`).join('. ')+(all?`. ${all} on all five`:'')};
  return{page,panel,eq,chars,home,look,guns,have,csvAt,modsOf,modBox,starter,edMods,modText}})();
