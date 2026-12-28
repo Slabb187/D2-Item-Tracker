@@ -6,27 +6,34 @@ const KIND = { supers: 'super', class_abilities: 'class', melee: 'melee', grenad
 const POSTMASTER = 215593132, FULL = 10, UNSET = 2166136261;
 class InActivity extends Error {}
 
+// A subclass's sockets. Its aspects decide how many fragment slots are open; Bungie's own flag for that can be wrong
+const sockOf = l => l.map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false, hid: s.isVisible === false }));
+function subOf(l, kinds, H) {
+  let n = l.reduce((t, s, k) => t + (kinds[k] === 'aspect' && H.cap[s.p] || 0), 0);
+  l.forEach((s, k) => { if (kinds[k]) s.on = kinds[k] !== 'fragment' || n-- > 0; }); return l;
+}
 // Bungie's profile answer, as one list of items that knows where each one is
 const STAT = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218]; // Weapons, Health, Class, Grenade, Super, Melee
 function readState(me, p, H) {
   const c = p.itemComponents || {}, data = (k, id) => c[k]?.data?.[id];
-  const chars = Object.values(p.characters?.data || {}).map(x => ({ id: x.characterId, c: x.classType, light: x.light, st: STAT.map(k => x.stats?.[k] || 0), at: Date.parse(x.dateLastPlayed) || 0 })).sort((a, b) => b.at - a.at);
+  const chars = Object.values(p.characters?.data || {}).map(x => ({ id: x.characterId, c: x.classType, light: x.light, em: /^\/common\/[\w/.-]+$/.test(x.emblemBackgroundPath || '') ? x.emblemBackgroundPath : '', st: STAT.map(k => x.stats?.[k] || 0), at: Date.parse(x.dateLastPlayed) || 0 })).sort((a, b) => b.at - a.at);
   const items = new Map();
   const add = (loc, eq) => i => {
     const h = String(i.itemHash), code = H.i[h], sub = H.sub[h], art = !!H.art[h], id = i.itemInstanceId;
     if (!id || (code == null && !sub && !art)) return;
-    const sockets = (data('sockets', id)?.sockets || []).map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false, hid: s.isVisible === false }));
+    const sockets = sockOf(data('sockets', id)?.sockets || []); if (sub) subOf(sockets, sub[2], H);
     const st = STAT.map(k => data('stats', id)?.stats?.[k]?.value || 0);
     // Mods can be changed, so compare armour without them
     sockets.forEach(s => H.plug[s.p]?.[1].startsWith('enhancements.') && H.plug[s.p][3]?.forEach((v, k) => { st[k] -= v; }));
     const re = {}; for (const [k, l] of Object.entries(data('reusablePlugs', id)?.plugs || {})) re[k] = l.filter(x => x.canInsert !== false && x.enabled !== false).map(x => String(x.plugItemHash));
     items.set(id, { id, h, sub: sub || null, art, slot: sub ? -1 : art ? -2 : code & 7, x: !!(code & 8), c: sub ? sub[0] : art ? 3 : code >> 4, loc, eq, post: i.bucketHash === POSTMASTER,
-      locked: !!(i.state & 1), crafted: !!(i.state & 8), fixed: i.transferStatus === 2, sockets, re, st, cap: data('instances', id)?.energy?.energyCapacity ?? null, light: data('instances', id)?.primaryStat?.value || 0 });
+      locked: !!(i.state & 1), crafted: !!(i.state & 8), mw: !!(i.state & 4), tier: data('instances', id)?.gearTier || 0, fixed: i.transferStatus === 2, sockets, re, st, cap: data('instances', id)?.energy?.energyCapacity ?? null, light: data('instances', id)?.primaryStat?.value || 0 });
   };
   (p.profileInventory?.data?.items || []).forEach(add('vault', false));
   for (const [k, eq] of [['characterInventories', false], ['characterEquipment', true]]) for (const [id, v] of Object.entries(p[k]?.data || {})) v.items.forEach(add(id, eq));
-  // Which abilities and mods are unlocked, by character
-  const open = {}, sets = (l, o) => Object.values(l || {}).flat().forEach(x => { const h = String(x.plugItemHash); o[h] = o[h] || x.enabled !== false; });
+  // Which mods are unlocked, by character. For subclasses this list is often another character's, so it's never used to rule an ability out.
+  // Harmonic Resistance counts as off when it would do nothing just now, which isn't the same as locked
+  const open = {}, sets = (l, o) => Object.values(l || {}).flat().forEach(x => { const h = String(x.plugItemHash); o[h] = o[h] || x.enabled !== false || h === '1293710444' && String(x.enableFailIndexes) === '2'; });
   chars.forEach(x => { const o = open[x.id] = {}; sets(p.profilePlugSets?.data?.plugs, o); sets(p.characterPlugSets?.data?.[x.id]?.plugs, o); });
   // The loadouts saved in the game: which pieces, and what was in each of their sockets
   const saved = {}; for (const [id, v] of Object.entries(p.characterLoadouts?.data || {})) saved[id] = (v.loadouts || []).map((l, i) => ({ i, n: String(l.nameHash), ic: String(l.iconHash), co: String(l.colorHash), items: (l.items || []).filter(x => x.itemInstanceId && x.itemInstanceId !== '0').map(x => ({ id: String(x.itemInstanceId), p: (x.plugItemHashes || []).map(h => h && h !== UNSET ? String(h) : '') })) })).filter(l => l.items.length);
@@ -48,10 +55,10 @@ function modsFor(open, H) {
   return out;
 }
 // What the page needs to choose pieces
-const forPage = (S, H) => ({ chars: S.chars.map(c => { const o = S.open[c.id] || {}, n = f => new Set(Object.keys(o).filter(h => H.plug[h] && f(o[h])).map(h => H.plug[h][0])), yes = n(x => x); return { ...c, mods: modsFor(o, H), lo: S.saved?.[c.id] || [], shut: [...n(x => !x)].filter(x => !yes.has(x)) }; }),
+const forPage = (S, H) => ({ chars: S.chars.map(c => ({ ...c, mods: modsFor(S.open[c.id] || {}, H), lo: S.saved?.[c.id] || [] })),
   subs: [...S.items.values()].filter(i => i.sub && !i.post).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, sockets: i.sockets })),
   arts: [...S.items.values()].filter(i => i.art).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, on: i.sockets.map(s => s.p) })),
-  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), on: i.sockets.map(s => s.p),
+  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, mw: i.mw, tier: i.tier, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), on: i.sockets.map(s => s.p),
   plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
 
 async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
@@ -142,14 +149,15 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
 
     async function insert(i, idx, h, cid = char.id) {
       try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: cid }, 550);
-        const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = now.map(s => ({ p: s.plugHash ? String(s.plugHash) : '', on: s.isEnabled !== false, hid: s.isVisible === false })); else i.sockets[idx].p = String(h);
-      } catch (e) { if (e.code !== 1679) throw e; }
+        const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = sockOf(now); else i.sockets[idx].p = String(h);
+      } catch (e) { if (e.code && e.code !== 1679) e.message = `Bungie refused it, saying “${e.message}” (${e.code})${open[h] === false ? '. It may not be unlocked on this character' : ''}`; if (e.code !== 1679) throw e; }
+      if (i.sub) subOf(i.sockets, i.sub[2], H);
       done.set++;
     }
     const open = S.open[char.id] || {}, plugs = Object.entries(H.plug), called = h => H.plug[h]?.[0];
-    // the unlocked version of a plug with this name, cheapest first
+    // the plug with this name: the unlocked version, cheapest first. If none is listed as unlocked, try anyway and let Bungie decide
     const find = (n, ok) => { const l = plugs.filter(([, p]) => p[0] === n && ok(p[1])).map(([h, p]) => [h, p[2]]).sort((a, b) => a[1] - b[1]), free = l.filter(x => open[x[0]] !== false);
-      if (!l.length) throw new Error('the game data doesn’t list it'); if (!free.length) throw new Error('you haven’t unlocked it'); return (free.find(x => open[x[0]]) || free[free.length - 1])[0]; };
+      if (!l.length) throw new Error('the game data doesn’t list it'); return (free.find(x => open[x[0]]) || free[free.length - 1] || l[l.length - 1])[0]; };
 
     if (sub?.eq) {
       const [cls, el, kinds] = sub.sub, mine = k => c => { const p = c.split('.'); return KIND[p[p.length - 1]] === k && p[1] === el && (p[0] === 'shared' || p[0] === CLASS[cls].toLowerCase()); };
@@ -159,12 +167,14 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       }
       for (const k of ['aspect', 'fragment']) {
         const names = [...new Set((job.sub[k] || []).filter(Boolean))], free = () => kinds.map((x, i) => i).filter(i => kinds[i] === k && sub.sockets[i]?.on);
+        const none = [];
         for (const n of names) {
           if (free().some(i => called(sub.sockets[i].p) === n)) continue;
           const idx = free().find(i => !names.includes(called(sub.sockets[i].p)));
-          if (idx == null) { problems.push(`${n}: your aspects don’t leave a slot for it.`); continue; }
+          if (idx == null) { none.push(n); continue; }
           say(`Setting ${n}`); await guard(n, () => insert(sub, idx, find(n, mine(k))));
         }
+        if (none.length) problems.push(`${none.join(', ')}: no slot left, because the aspects that are on only open ${free().length}.`);
       }
     }
     // Artifact perks: the same perk can't be in twice, so clear one that has to change places first

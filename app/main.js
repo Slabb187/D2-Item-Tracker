@@ -237,7 +237,7 @@ else {
       if (u.host !== 'mainframe' || !f.startsWith(SITE + path.sep)) return new Response('Not found', { status: 404 });
       try {
         const r = await net.fetch(pathToFileURL(f).toString()), h = new Headers(r.headers);
-        h.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'");
+        h.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.bungie.net; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'");
         return new Response(r.body, { status: r.status, headers: h });
       } catch { return new Response('Not found', { status: 404 }); }
     });

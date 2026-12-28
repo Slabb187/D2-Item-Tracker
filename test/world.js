@@ -7,15 +7,17 @@ module.exports = function world(H, { chars, items }) {
   const code = i => H.i[i.h], slot = i => i.sub ? 'sub' : H.art[i.h] ? 'art' : code(i) & 7, cat = h => H.plug[h]?.[1] || '', kind = h => cat(h).split('.').pop(), cost = h => H.plug[h]?.[2] || 0;
   const bucket = (c, s) => [...W.items.values()].filter(i => i.loc === c && slot(i) === s && !i.post);
   const socks = i => { if (!i.sub) return i.sockets.map(p => ({ plugHash: +p, isEnabled: true })); let cap = 0; i.sockets.forEach(p => { if (/aspects|totems/.test(kind(p))) cap += W.cap(p); }); let n = 0; return i.sockets.map((p, k) => H.sub[i.h][2][k] === 'fragment' ? { plugHash: +p, isEnabled: n++ < cap } : { plugHash: +p, isEnabled: true }); };
-  W.cap = p => /Empty/.test(H.plug[p][0]) ? 0 : 2;
+  W.cap = p => H.cap[p] || 0;
+  // Bungie can describe a subclass wrongly: abilities listed as locked (W.wrong), and open fragment slots as closed
+  const told = i => { const l = socks(i); if (W.wrong && i.sub) l.forEach((s, k) => { if (H.sub[i.h][2][k] === 'fragment') s.isEnabled = false; }); return l; };
   const stats = i => { const s = [...(i.st || [])]; i.sockets.forEach(p => H.plug[p]?.[3]?.forEach((v, k) => { s[k] = (s[k] || 0) + v; })); return s; };
   const KEYS = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
   W.profile = () => {
     const raw = i => ({ itemHash: +i.h, itemInstanceId: i.id, state: (i.locked ? 1 : 0) | (i.crafted ? 8 : 0), bucketHash: i.post ? POST : i.loc === 'vault' ? VAULT : 1, transferStatus: 0 }), all = [...W.items.values()], comp = f => ({ data: Object.fromEntries(all.map(i => [i.id, f(i)])) });
     return { characterLoadouts: { data: Object.fromEntries(chars.map(c => [c.id, { loadouts: W.loadouts?.[c.id] || [] }])) }, characters: { data: Object.fromEntries(chars.map(c => [c.id, { characterId: c.id, classType: c.c, light: 200, dateLastPlayed: c.at }])) }, profileInventory: { data: { items: all.filter(i => i.loc === 'vault').map(raw) } },
       characterInventories: { data: Object.fromEntries(chars.map(c => [c.id, { items: all.filter(i => i.loc === c.id && !i.eq).map(raw) }])) }, characterEquipment: { data: Object.fromEntries(chars.map(c => [c.id, { items: all.filter(i => i.loc === c.id && i.eq).map(raw) }])) },
-      itemComponents: { sockets: comp(i => ({ sockets: socks(i) })), stats: comp(i => ({ stats: Object.fromEntries(stats(i).map((v, k) => [KEYS[k], { value: v }])) })), instances: comp(i => ({ energy: { energyCapacity: i.cap ?? 10 }, primaryStat: { value: 200 } })), reusablePlugs: comp(i => ({ plugs: Object.fromEntries(Object.entries(i.re || {}).map(([k, l]) => [k, l.map(p => ({ plugItemHash: +p, canInsert: true, enabled: true }))])) })) },
-      profilePlugSets: { data: { plugs: { 1: (W.locked || []).map(p => ({ plugItemHash: +p, enabled: false, canInsert: false })) } } }, characterPlugSets: { data: {} } };
+      itemComponents: { sockets: comp(i => ({ sockets: told(i) })), stats: comp(i => ({ stats: Object.fromEntries(stats(i).map((v, k) => [KEYS[k], { value: v }])) })), instances: comp(i => ({ energy: { energyCapacity: i.cap ?? 10 }, primaryStat: { value: 200 } })), reusablePlugs: comp(i => ({ plugs: Object.fromEntries(Object.entries(i.re || {}).map(([k, l]) => [k, l.map(p => ({ plugItemHash: +p, canInsert: true, enabled: true }))])) })) },
+      profilePlugSets: { data: { plugs: { 1: [...W.locked || [], ...W.wrong || []].map(p => ({ plugItemHash: +p, enabled: false, canInsert: false })) } } }, characterPlugSets: { data: {} } };
   };
   const wear = (i, c) => {
     if (!i || i.loc !== c || i.post) return 1623; if (i.eq) return 1; if (W.activity && c === W.playing) return 1671;
@@ -45,7 +47,7 @@ module.exports = function world(H, { chars, items }) {
       if (H.ap[h] && i.sockets.includes(h)) return [1676];
       if (i.sub && /aspects|totems|fragments|trinkets/.test(kind(h)) && i.sockets.some(p => H.plug[p][0] === H.plug[h][0])) return [1676];
       const was = i.sockets[k]; i.sockets[k] = h; if (!i.sub && slot(i) > 2 && i.sockets.reduce((t, p) => t + cost(p), 0) > (i.cap ?? 10)) { i.sockets[k] = was; return [1676]; }
-      return [1, { item: { sockets: { data: { sockets: socks(i) } } } }];
+      return [1, { item: { sockets: { data: { sockets: told(i) } } } }];
     }
     return [1618];
   };

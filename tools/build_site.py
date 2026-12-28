@@ -28,6 +28,10 @@ js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.pan
 js=patch(js,"'Bring in your guns and armour'","'Or bring in DIM files'")
 js=patch(js,'This app can’t sign in to Bungie itself. Destiny Item Manager (DIM) can, and it lets you download everything you own as a file that this app reads.','If you’d rather not sign in here, Destiny Item Manager (DIM) lets you download everything you own as files that this app reads.')
 js=patch(js,'weapons and is checked for changes every Wednesday morning.','weapons. This PC version holds the data it was built with, and newer data arrives when the app updates itself.')
+# the guns and armour you own can be moved and equipped from their own pages
+js=patch(js,"$('#main').innerHTML=head+`<div class=\"two\">","$('#main').innerHTML=head+PC.copies(h)+`<div class=\"two\">")
+js=patch(js,'<details><summary>Where it drops: ${esc(x.src)}</summary>','${PC.ownA(x.h)}<details><summary>Where it drops: ${esc(x.src)}</summary>')
+js=patch(js,'<span class="meta">${p.c}</span></span></div>`).join(\'\')}</details>','<span class="meta">${p.c}</span></span></div>${PC.ownA(p.h)}`).join(\'\')}</details>')
 # where each gun is: kept in the saved list, read from DIM's Owner column too, and shown wherever the app says you own a gun
 js=patch(js,"{const[h,c,f]=z.split('~');if(!WH[h])return;","{const[h,c,f,at]=z.split('~');if(!WH[h])return;")
 js=patch(js,"x.split('.').map(Number):[]),f:f||''})}","x.split('.').map(Number):[]),f:f||'',o:at||''})}")
@@ -118,7 +122,7 @@ for k,v in I.items():
 KIND={'supers':'super','class_abilities':'class','melee':'melee','grenades':'grenade','aspects':'aspect','totems':'aspect','fragments':'fragment','trinkets':'fragment','movement':'jump'}
 ELEM={2:'arc',3:'solar',4:'void',6:'stasis',7:'strand',1:'prism'};STATS=[2996146975,392767087,1943323491,1735777505,144602215,4244567218]
 cat=lambda h:((I.get(str(h))or{}).get('plug')or{}).get('plugCategoryIdentifier','')
-SUBS,PL,EMPTY={},{},{}
+SUBS,PL,EMPTY,CAP={},{},{},{} # CAP: how many fragment slots each aspect opens
 for k,v in I.items():
     if v.get('itemType')==16 and v.get('classType') in(0,1,2) and v.get('sockets'):
         ks=[KIND.get(cat(s.get('singleInitialItemHash')).split('.')[-1],'') for s in v['sockets']['socketEntries']]
@@ -130,6 +134,9 @@ for k,v in I.items():
     if (c.split('.')[-1] in KIND and c.count('.')>=1) or c.startswith('enhancements.v2_'):
         st=[sum(x['value'] for x in v.get('investmentStats')or[] if x['statTypeHash']==s and not x.get('isConditionallyActive')) for s in STATS]
         PL[k]=[v['displayProperties'].get('name',''),c,(v['plug'].get('energyCost')or{}).get('energyCost',0),*([st] if any(st) else [])]
+        if KIND.get(c.split('.')[-1])=='aspect' and not PL[k][0].startswith('Empty'):
+            CAP[k]=next((x['value'] for x in v.get('investmentStats')or[] if x['statTypeHash']==2223994109),0)
+            if not CAP[k]:raise SystemExit(f'{PL[k][0]} has no fragment slots in the game data')
     if v.get('itemType')==2:
         for s in (v.get('sockets')or{}).get('socketEntries',[]):
             h=s.get('singleInitialItemHash')
@@ -180,5 +187,7 @@ with ThreadPoolExecutor(12) as ex:
     for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))
 sheet.save(os.path.join(out,'pc-pix.webp'),quality=82,method=6)
 print('artifacts',len(ART),'artifact perks',len(AP),'pictures',len(pix))
-wr('hashes.json',json.dumps({'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'empty':EMPTY,'more':MO,'tune':TU,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
+# pieces the library has no picture of: the app shows Bungie's own, from its website
+IM={k:I[k]['displayProperties']['icon'].rsplit('/',1)[1] for k in IT if k not in W and k not in A and re.fullmatch(r'/common/destiny2_content/icons/[\w.-]+',I[k]['displayProperties'].get('icon')or'')}
+wr('hashes.json',json.dumps({'im':IM,'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'cap':CAP,'empty':EMPTY,'more':MO,'tune':TU,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
 print('weapon numbers',len(W),'armour numbers',len(A),'perk numbers',len(P))
