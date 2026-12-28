@@ -1,7 +1,7 @@
 # Make the PC copy of the roll library: copies the web app's site folder, patches in the sign-in page,
 # bundles the font, and writes hashes.json (every Bungie item number -> the entry in this library).
 # usage: python3 -I tools/build_site.py SITE_DIR ITEMS_JSON OUT_DIR
-import json,re,sys,os,io,shutil,hashlib,tempfile,urllib.request
+import json,re,sys,os,io,shutil,hashlib,importlib.util,tempfile,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 src,items,out=sys.argv[1:4]
@@ -18,6 +18,7 @@ js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|edit
 js=patch(js,'data-id="${esc(id)}">Open and track</button>','data-id="${esc(id)}">Open and track</button>${PC.eq(\'s\',id)}')
 js=patch(js,'data-i="${D.presets.indexOf(p)}">Use this build</button>','data-i="${D.presets.indexOf(p)}">Use this build</button>${PC.eq(\'p\',D.presets.indexOf(p))}')
 js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}<button data-act="copyb">Copy as text</button>')
+js=patch(js,"'activities','week']","'activities','week','gunmods']")
 js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
 js=patch(js,"purp();$('#back').hidden=","purp();PC.look(h);$('#back').hidden=")
 js=patch(js,'<div class="card"><h3 style="margin:0">${esc(b.n||\'Untitled build\')}','<div class="card ${b.e}"><h3 style="margin:0">${esc(b.n||\'Untitled build\')}')
@@ -48,6 +49,9 @@ js=patch(js,"in your own private list.</p>'}</div>${v}`}","in your own private l
 js=patch(js,'arm:[],mods:{},got:{},note:p.how}','arm:[],mods:PC.modsOf(p),got:{},note:p.how}')
 js=patch(js,'b.asp=[...p.asp];b.frag=[...p.frag];const e=exo(b)','b.asp=[...p.asp];b.frag=[...p.frag];b.mods=PC.modsOf(p);const e=exo(b)')
 js=patch(js,'</p></details><p>${esc(p.how)}</p>','</p></details>${PC.starter(p)}<p>${esc(p.how)}</p>')
+# weapon mods: on each gun's page, and with each gun in the build maker
+js=patch(js,'<div class="cols">${tr}</div>${v}','<div class="cols">${tr}</div>${PC.gmod(w)}${v}')
+js=patch(js,"</span>`:'<b>Empty</b>'}<div class=\"acts\"","</span>${PC.edGun(b,w)}`:'<b>Empty</b>'}<div class=\"acts\"")
 js=patch(js,'${PS[b.q]}</span>${progbar(b)}','${PS[b.q]}</span>${progbar(b)}${PC.modBox(b)}')
 js=patch(js,'<details><summary>Armour mods</summary>','${PC.edMods(b)}<details><summary>Choose the mods yourself</summary>')
 js=patch(js,"${b.set2}`:''),'Stats: '+","${b.set2}`:''),PC.modText(b),'Stats: '+")
@@ -182,6 +186,9 @@ wr('today.json',json.dumps({'v':VN,'c':CUR,'a':{k:v['displayProperties']['name']
 # a few exotics are sold as a stand-in item with the same name
 real={(NM[k],I[k].get('classType')):k for k in IT if IT[k]&8 and k in A}
 LOOK={k:real[n] for k,v in I.items() if k not in IT and v.get('itemType') in(0,2) and (v.get('inventory')or{}).get('tierType')==6 and (n:=(v['displayProperties'].get('name'),v.get('classType'))) in real}
+# the best mod for each gun, and which mods each gun takes
+sp=importlib.util.spec_from_file_location('gun_mods',os.path.join(here,'tools','gun_mods.py'));gm=importlib.util.module_from_spec(sp);sp.loader.exec_module(gm)
+GM,GH=gm.make(I,DEF,J,px);wr('gunmods.json',json.dumps(GM,ensure_ascii=False,separators=(',',':')))
 COLS=20;sheet=Image.new('RGBA',(COLS*64,-(-len(pix)//COLS)*64))
 with ThreadPoolExecutor(12) as ex:
     for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))
@@ -189,5 +196,5 @@ sheet.save(os.path.join(out,'pc-pix.webp'),quality=82,method=6)
 print('artifacts',len(ART),'artifact perks',len(AP),'pictures',len(pix))
 # pieces the library has no picture of: the app shows Bungie's own, from its website
 IM={k:I[k]['displayProperties']['icon'].rsplit('/',1)[1] for k in IT if k not in W and k not in A and re.fullmatch(r'/common/destiny2_content/icons/[\w.-]+',I[k]['displayProperties'].get('icon')or'')}
-wr('hashes.json',json.dumps({'im':IM,'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'cap':CAP,'empty':EMPTY,'more':MO,'tune':TU,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
+wr('hashes.json',json.dumps({'im':IM,'w':W,'a':A,'p':P,'i':IT,'n':NM,'sub':SUBS,'plug':PL,'cap':CAP,'empty':EMPTY,'more':MO,'tune':TU,'art':ART,'ap':AP,'ae':AE,'lo':LO,'look':LOOK,**GH,'xur':[k for k in VN if k==XUR or up.get(k)==XUR]},separators=(',',':')))
 print('weapon numbers',len(W),'armour numbers',len(A),'perk numbers',len(P))

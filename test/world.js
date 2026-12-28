@@ -16,7 +16,7 @@ module.exports = function world(H, { chars, items }) {
     const raw = i => ({ itemHash: +i.h, itemInstanceId: i.id, state: (i.locked ? 1 : 0) | (i.crafted ? 8 : 0), bucketHash: i.post ? POST : i.loc === 'vault' ? VAULT : 1, transferStatus: 0 }), all = [...W.items.values()], comp = f => ({ data: Object.fromEntries(all.map(i => [i.id, f(i)])) });
     return { characterLoadouts: { data: Object.fromEntries(chars.map(c => [c.id, { loadouts: W.loadouts?.[c.id] || [] }])) }, characters: { data: Object.fromEntries(chars.map(c => [c.id, { characterId: c.id, classType: c.c, light: 200, dateLastPlayed: c.at }])) }, profileInventory: { data: { items: all.filter(i => i.loc === 'vault').map(raw) } },
       characterInventories: { data: Object.fromEntries(chars.map(c => [c.id, { items: all.filter(i => i.loc === c.id && !i.eq).map(raw) }])) }, characterEquipment: { data: Object.fromEntries(chars.map(c => [c.id, { items: all.filter(i => i.loc === c.id && i.eq).map(raw) }])) },
-      itemComponents: { sockets: comp(i => ({ sockets: told(i) })), stats: comp(i => ({ stats: Object.fromEntries(stats(i).map((v, k) => [KEYS[k], { value: v }])) })), instances: comp(i => ({ energy: { energyCapacity: i.cap ?? 10 }, primaryStat: { value: 200 } })), reusablePlugs: comp(i => ({ plugs: Object.fromEntries(Object.entries(i.re || {}).map(([k, l]) => [k, l.map(p => ({ plugItemHash: +p, canInsert: true, enabled: true }))])) })) },
+      itemComponents: { sockets: comp(i => ({ sockets: told(i) })), stats: comp(i => ({ stats: Object.fromEntries(stats(i).map((v, k) => [KEYS[k], { value: v }])) })), instances: comp(i => ({ gearTier: i.tier || 0, energy: { energyCapacity: i.cap ?? 10 }, primaryStat: { value: 200 } })), reusablePlugs: comp(i => ({ plugs: Object.fromEntries(Object.entries(i.re || {}).map(([k, l]) => [k, l.map(p => ({ plugItemHash: +p, canInsert: true, enabled: true }))])) })) },
       profilePlugSets: { data: { plugs: { 1: [...W.locked || [], ...W.wrong || []].map(p => ({ plugItemHash: +p, enabled: false, canInsert: false })) } } }, characterPlugSets: { data: {} } };
   };
   const wear = (i, c) => {
@@ -26,6 +26,8 @@ module.exports = function world(H, { chars, items }) {
     if (slot(i) > 2 && code(i) >> 4 !== chars.find(x => x.id === c).c) return 1640;
     bucket(c, slot(i)).forEach(o => { o.eq = false; }); i.eq = true; return 1;
   };
+  // a weapon mod has to be on that gun's own list. Enhanced ones need a crafted or Tier 3 gun, and Adept ones an Adept gun
+  const gun = (i, k, h) => (H.gh[i.sockets[k]] || H.ge.includes(i.sockets[k])) && H.gl[H.gs[i.h]]?.includes(h) && [true, i.crafted || i.tier > 2, /\((Adept|Timelost|Harrowed)\)$/.test(H.n[i.h])][H.gh[h][1]];
   // returns [ErrorCode, Response]
   W.act = (path, b) => {
     W.calls++; const name = path.split('/').filter(Boolean).pop(), i = W.items.get(String(b.itemId)), c = b.characterId; W.log.push(name);
@@ -43,7 +45,7 @@ module.exports = function world(H, { chars, items }) {
     if (name === 'InsertSocketPlugFree') {
       if (W.activity && c === W.playing) return [1671]; const k = b.plug.socketIndex, h = String(b.plug.plugItemHash), s = socks(i)[k]; if ((i.loc !== c && i.loc !== 'vault') || !s) return [1677];
       if (i.sockets[k] === h) return [1679]; if (!s.isEnabled || (W.locked || []).includes(h)) return [1676];
-      if (i.sub ? H.sub[i.h][2][k] !== { supers: 'super', class_abilities: 'class', melee: 'melee', grenades: 'grenade', aspects: 'aspect', totems: 'aspect', fragments: 'fragment', trinkets: 'fragment' }[kind(h)] : slot(i) === 'art' ? !H.ap[h] && h !== H.ae : slot(i) < 3 ? !(i.re?.[k] || []).includes(h) : cat(h) !== cat(i.sockets[k])) return [1676];
+      if (i.sub ? H.sub[i.h][2][k] !== { supers: 'super', class_abilities: 'class', melee: 'melee', grenades: 'grenade', aspects: 'aspect', totems: 'aspect', fragments: 'fragment', trinkets: 'fragment' }[kind(h)] : slot(i) === 'art' ? !H.ap[h] && h !== H.ae : slot(i) < 3 ? H.gh[h] ? !gun(i, k, h) : !(i.re?.[k] || []).includes(h) : cat(h) !== cat(i.sockets[k])) return [1676];
       if (H.ap[h] && i.sockets.includes(h)) return [1676];
       if (i.sub && /aspects|totems|fragments|trinkets/.test(kind(h)) && i.sockets.some(p => H.plug[p][0] === H.plug[h][0])) return [1676];
       const was = i.sockets[k]; i.sockets[k] = h; if (!i.sub && slot(i) > 2 && i.sockets.reduce((t, p) => t + cost(p), 0) > (i.cap ?? 10)) { i.sockets[k] = was; return [1676]; }

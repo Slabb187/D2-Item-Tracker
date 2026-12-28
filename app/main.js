@@ -52,9 +52,12 @@ let hashes = null, latest = { at: 0 }, changedAt = 0;
 const loadHashes = () => hashes = hashes || JSON.parse(fs.readFileSync(HASHES, 'utf8'));
 // Reads everything on the account once, for both the gear lists and the Characters screen
 async function readAll(t = tok) {
-  loadHashes();
+  loadHashes(); const from = changedAt;
   const { me, p } = await bungie.profile(keys(), t, '102,200,201,204,205,206,300,304,305,310');
-  latest = { S: readState(me, p, hashes), at: Date.now() }; lastRead = latest.at;
+  lastRead = Date.now();
+  // An answer asked for before a change is out of date by the time it arrives, so it mustn't replace what we know
+  if (from !== changedAt && latest.S) return { gear: bungie.trim(me, p), inventory: forPage(latest.S, hashes) };
+  latest = { S: readState(me, p, hashes), at: lastRead };
   latest.focus = [...new Set(Object.values(p.characterActivities?.data || {}).flatMap(c => c.availableActivities || []).filter(a => a.isFocusedActivity && a.isVisible !== false).map(a => String(a.activityHash)))];
   return { gear: bungie.trim(me, p), inventory: forPage(latest.S, hashes) };
 }
@@ -101,14 +104,14 @@ async function doJob(r, again) {
     // A newer choice for the same slot or piece wins over one still being held
     if (!again) for (const h of jobs.filter(h => h.phase === 'waiting')) {
       const same = h.job.char === r.job.char, moved = new Set((r.job.moves || []).map(m => m.id)), taken = new Set((r.job.items || []).map(slot));
-      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null; if (same && r.job.art) h.job.art = null; if (r.job.fit && h.job.fit?.id === r.job.fit.id) h.job.fit = null;
-      if (!h.job.items.length && !h.job.sub && !h.job.art && !h.job.fit) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
+      h.job.items = (h.job.items || []).filter(id => !moved.has(id) && !(same ? taken.has(slot(id)) : (r.job.items || []).includes(id))); if (same && r.job.sub) h.job.sub = null; if (same && r.job.art) h.job.art = null; if (r.job.fit && h.job.fit?.id === r.job.fit.id) h.job.fit = null; if (h.job.gm && r.job.gm) h.job.gm = h.job.gm.filter(g => !r.job.gm.some(x => x.id === g.id));
+      if (!h.job.items.length && !h.job.sub && !h.job.art && !h.job.fit && !h.job.gm?.length) finish(h, { failed: 'Replaced by your newer choice.', quietly: true });
     }
     const out = await run({ S, H: hashes, job: r.job, stopped: () => r.stop, wait: base ? () => Promise.resolve() : undefined,
       say: text => { if (again) return; r.text = text; tell(TICK); },
       post: (path, body) => { if (!live()) throw new SignInError('Your Bungie sign-in ran out. Sign in again, then try once more.'); changedAt = Date.now(); return bungie.post(keys(), tok, path, body); } });
     for (const k in out.done) r.done[k] += out.done[k];
-    r.problems = out.problems; r.notes = out.notes; latest.at = Date.now();
+    r.problems = out.problems; r.notes = out.notes; latest.S = S; latest.at = Date.now();
     if (out.waiting && !r.stop) { r.phase = 'waiting'; r.text = ''; if (!again) nextTry = Date.now() + RETRY; } else finish(r, {});
     changedAt = Date.now(); tell({ ...TICK, inventory: forPage(S, hashes) });
   } catch (e) {

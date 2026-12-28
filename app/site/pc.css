@@ -117,3 +117,13 @@ header .in>#acct{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsi
 #cop:empty{display:none}#cop{margin:22px 0 26px}#cop h3{margin-top:0}.cps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}#cop details{margin-top:14px}#cop details .cps{margin-top:12px}.cp{background:var(--pan);border-radius:12px;padding:16px;display:flex;flex-direction:column}.cp p{margin:0 0 4px}.cp .mv,.cp .mvg{margin-top:auto;padding-top:14px}
 .owns:empty{display:none}.owns h4{margin:0 0 6px}.own{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-bottom:6px;text-align:left}.own .meta{display:block;font-weight:400}.own>span:last-child{flex:none}
 @media(max-width:360px){.cps{grid-template-columns:minmax(0,1fr)}}
+/* weapon mods */
+.gm{margin:6px 0 24px}.gml{list-style:none;margin:0;padding:0}.gml li{display:grid;grid-template-columns:minmax(190px,auto) minmax(0,1fr);gap:2px 16px;align-items:center;margin:0;padding:6px 0}.gml li+li{border-top:1px solid var(--line)}.gml .src{white-space:nowrap}
+.gml.top li{background:color-mix(in srgb,var(--acc) 16%,var(--pan));border-radius:12px;padding:12px 16px}.gml.top .pn{font-weight:700;font-size:19px}.gml.top .ic{--s:34px}.gm h4{margin:14px 0 2px}.gm details{margin-top:10px}
+.gml.put li{grid-template-columns:minmax(0,1fr) auto}.gml.put li>span>.meta{display:block}.gml.put button,.gmn button{min-height:40px;padding:6px 14px}
+#gmb h4{margin:16px 0 0}.gmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:10px 0 4px}#gmb>.help{margin:0 0 12px}
+.gmn{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:15px}.gmn button{flex:none}
+.mdl.gw{margin-bottom:10px}.mdl.gw li{grid-template-columns:minmax(100px,38%) minmax(0,1fr)}.gwh{margin-top:14px!important}.wml{margin-top:4px}.wslot .wml .help{display:block;margin:4px 0 0;font-weight:400}
+@media(max-width:560px){.gml:not(.put) li{grid-template-columns:minmax(0,1fr)}.gmp{grid-template-columns:minmax(0,1fr)}.gml .src{white-space:normal}}
+#over .gml .tp.pn{padding:0;background:none}.gml.put button:not(.tp),.gmn button,#over .gmp button{background:color-mix(in srgb,var(--acc) 26%,var(--pan2))}.gml.put button:not(.tp):hover,.gmn button:hover,#over .gmp button:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 42%,var(--pan2))}
+.wml .sel{gap:6px;align-items:center}.wml .sel .ic{--s:24px}.wml select{min-width:0;padding:8px 2px 8px 6px;font-size:.875rem}.eq .got+p{margin-top:14px}

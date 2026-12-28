@@ -46,6 +46,8 @@ const modSlots = (i, H) => i.slot < 3 || i.post ? [] : i.sockets.flatMap((s, k) 
   if (H.plug[s.p]?.[1].startsWith(MODS)) return /^Locked/.test(H.plug[s.p][0]) ? [] : [[k, s.p]];
   const l = H.tune[s.p] ? (i.re[k] || []).filter(h => H.tune[h]) : []; return l.length ? [[k, s.p, l]] : [];
 });
+// The mod slot on a gun, as [socket, what's in it]. Exotics don't have one
+const gunMod = (i, H) => { const k = i.slot < 3 && i.slot >= 0 && H.gs[i.h] != null ? i.sockets.findIndex(s => H.gh[s.p] || H.ge.includes(s.p)) : -1; return k < 0 ? null : [k, i.sockets[k].p]; };
 // The mods a character has unlocked for each kind of slot. Some come in two prices, and only one of those is open at a time
 function modsFor(open, H) {
   const out = {};
@@ -58,7 +60,7 @@ function modsFor(open, H) {
 const forPage = (S, H) => ({ chars: S.chars.map(c => ({ ...c, mods: modsFor(S.open[c.id] || {}, H), lo: S.saved?.[c.id] || [] })),
   subs: [...S.items.values()].filter(i => i.sub && !i.post).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, sockets: i.sockets })),
   arts: [...S.items.values()].filter(i => i.art).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, on: i.sockets.map(s => s.p) })),
-  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, mw: i.mw, tier: i.tier, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), on: i.sockets.map(s => s.p),
+  items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, mw: i.mw, tier: i.tier, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), gm: gunMod(i, H), on: i.sockets.map(s => s.p),
   plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
 
 async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
@@ -193,6 +195,19 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
         const e = Object.entries(i.re).find(([k, l]) => !names.includes(H.p[i.sockets[k]?.p]) && l.some(h => H.p[h] === n));
         if (e) { say(`Choosing perks on ${name(i)}`); await guard(name(i), () => insert(i, +e[0], e[1].find(h => H.p[h] === n))); }
       }
+    }
+    // Weapon mods: a short list for each gun, best first. What a copy can take is up to Bungie, so one it refuses gives way to the next
+    for (const g of job.gm || []) {
+      const i = S.items.get(g.id), s = i && gunMod(i, H); if (!i) continue;
+      const l = (g.try || []).map(String).filter(h => H.gl[H.gs[i.h]]?.includes(h)), kind = h => H.gh[h]?.[0]; let got = '', why = 'the game data doesn’t list one that fits';
+      if (s) for (const h of l) {
+        if (i.sockets[s[0]].p === h) { got = h; break; }
+        say(`Putting ${H.more[h]} on ${name(i)}`);
+        try { await insert(i, s[0], h, i.loc === 'vault' ? char.id : i.loc); got = h; break; }
+        catch (e) { if (e instanceof SignInError || e instanceof InActivity || e.message === 'Stopped.') throw e; why = e.message; }
+      }
+      if (!got) problems.push(`${H.more[l[0]] || 'The weapon mod'} on ${name(i)}: ${why}.`.replace(/\.\.$/, '.'));
+      else if (kind(got) !== kind(l[0])) notes.push(`${name(i)} has ${H.more[got]}, because Bungie wouldn’t put ${H.more[l[0]]} on that copy.`);
     }
     for (const i of want.filter(i => i.eq && i.slot > 2)) {
       const names = (job.mods?.[i.slot - 3] || []).filter(Boolean); if (!names.length) continue;

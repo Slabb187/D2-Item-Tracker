@@ -63,5 +63,18 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
     for (const n of ['Charged Up', 'Stacks on Stacks', 'Elemental Charge']) if (has(n)) assert(decays || kick, `${p.n}: nothing uses the charge from ${n}`);
     assert(!(kick && decays), `${p.n}: a Kickstart empties the charge a Font or Surge needs`); assert(all.filter(n => n === 'Better Already').length < 2, `${p.n}: a second Better Already does nothing`); }
   console.log(presets.length, 'sets of armour mods went on');
+  // weapon mods: the best version a copy can take goes on, a refused one gives way to the next, and nothing is changed twice
+  { const G = J('gunmods'), lib = J('weapons'), fam = n => G.f.findIndex(f => f[0] === n), list = h => H.gl[H.gs[h]], ver = (h, n, v) => list(h).find(x => H.gh[x][0] === fam(n) && H.gh[x][1] === v), E1 = H.ge.at(-1);
+    const good = lib.find(w => H.gs[w.h] != null && ver(w.h, 'Backup Mag', 1) && ver(w.h, 'Synergy', 0)).h, B0 = ver(good, 'Backup Mag', 0), B1 = ver(good, 'Backup Mag', 1), S0 = ver(good, 'Synergy', 0), Q0 = ver(good, 'Quick Access Sling', 0);
+    const mkG = (loc, o) => mk(good, loc, { sockets: [pa, E1], ...o }), plain = mkG('c0'), top = mkG('c1', { tier: 5 }), stored = mkG('vault'), N = world1(0, [plain, top, stored]), put = (i, l, c = 'c0') => go(N, { char: c, gm: [{ id: i.id, try: l }] });
+    r = await put(plain, [B1, B0]); assert.equal(plain.sockets[1], B0); assert.deepEqual([r.problems, r.notes, r.done.set], [[], [], 1]); r = await put(plain, [B1, B0]); assert.equal(r.done.set, 0); assert.deepEqual(r.problems, []);
+    r = await put(top, [B1, B0], 'c1'); assert.equal(top.sockets[1], B1); r = await put(stored, [B0]); assert(stored.sockets[1] === B0 && stored.loc === 'vault'); assert.equal(plain.sockets[0], pa);
+    N.locked = [S0]; r = await put(plain, [S0, Q0]); assert.equal(plain.sockets[1], Q0); assert(/has Quick Access Sling, because Bungie wouldn’t put Synergy/.test(r.notes[0]), r.notes[0]); assert.deepEqual(r.problems, []);
+    r = await put(plain, [S0]); assert.equal(plain.sockets[1], Q0); assert(/Synergy on .*Bungie refused it/.test(r.problems[0]), r.problems[0]); r = await put(plain, ['1']); assert.equal(r.problems.length, 1);
+    N.activity = true; N.playing = 'c0'; r = await put(plain, [B0]); assert(r.waiting); N.activity = false; r = await put(plain, [B0]); assert.equal(plain.sockets[1], B0);
+    // every gun's advice is for mods that gun takes, and an ordinary copy always gets one
+    let n = 0; for (const w of lib) { const g = G.w[w.h]; if (!g) { assert(w.x || H.gs[w.h] == null, `${w.n} has no best mod`); continue; } n++;
+      for (let q = 0; q < 4; q++) { const l = G.r[g[q]]; assert(l.every(x => G.s[g[5]].includes(x[0]) && x[2]), w.n); assert(l.some(x => !x[1] && list(w.h).some(h => H.gh[h][0] === x[0] && !H.gh[h][1])), `nothing for an ordinary ${w.n}`); } }
+    assert(n > 1200); assert.deepEqual(lib.filter(w => w.x && H.gs[w.h] != null), []); console.log(n, 'guns have a best mod for each purpose'); }
   console.log('EQUIP TEST PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });
