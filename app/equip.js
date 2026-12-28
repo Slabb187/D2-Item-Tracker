@@ -129,7 +129,7 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
   if (job.sub && !sub) problems.push('That subclass isn’t unlocked on this character.');
   // Artifacts stay with their character, so another character uses its own copy
   const mineA = job.art && at(char.id, -2), art = mineA && (mineA.find(i => i.id === job.art.id) || mineA.find(i => i.h === job.art.h));
-  if (job.art && !art) problems.push(`${H.art[job.art.h]?.[0] || 'That artifact'} isn’t on this character.`);
+  if (job.art && !art) problems.push(`${H.art[job.art.h]?.[0] || 'That artifact'} isn’t on this character, so the artifact was left alone.`);
 
   try {
     // exotics go last, so the old one is off before the new one goes on

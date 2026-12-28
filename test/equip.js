@@ -56,6 +56,8 @@ const go = async (W, job) => { const S = readState({ membershipType: 3 }, W.prof
     r = await go(W, { char: 'c' + c, items: kitd.map(i => i.id), mods: p.md.map(l => [STAT[p.pr[0]] + ' Mod', ...l]) }); assert.deepEqual(r.problems, [], p.n);
     kitd.forEach((i, k) => { const on = i.sockets.map(h => H.plug[h][0]); for (const n of new Set(p.md[k])) assert.equal(on.filter(x => x === n).length, p.md[k].filter(x => x === n).length, `${n} on ${p.n}`); assert(on.includes(STAT[p.pr[0]] + ' Mod')); }); }
   // and each one does something: checked against tested numbers for what every mod needs
+  // every starter build's artifact holds perks that fit their slots, and none twice
+  const AF = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../app/site/artifacts.json'))); for (const p of presets) { const t = AF.a[p.art.h].t, l = p.art.p.filter(Boolean); assert.equal(p.art.p.length, 7); assert.equal(new Set(l).size, l.length, p.n); assert(p.q === 3 ? l.length > 3 : l.length === 7, p.n); p.art.p.forEach((h, k) => assert(!h || t.slice(0, k < 2 ? 1 : k < 5 ? 2 : 3).flat().includes(h), `${p.n}: perk ${k + 1}`)); assert(p.art.why && (p.art.src.length || p.q === 3), p.n); }
   for (const p of presets) { const all = p.md.flat(), has = n => all.includes(n), decays = all.some(n => /Font$|Weapon Surge$/.test(n)), kick = all.some(n => /(Grenade|Melee|Utility) Kickstart$/.test(n));
     assert(p.mw && p.ms?.length && p.ms.every(s => /^https:/.test(s[1])), `${p.n}: no reason or source for its mods`);
     if (p.gren === 'Healing Grenade') for (const n of ['Firepower', 'Ashes to Assets', 'Momentum Transfer', 'Bolstering Detonation']) assert(!has(n), `${p.n}: ${n} needs a grenade that does damage`);

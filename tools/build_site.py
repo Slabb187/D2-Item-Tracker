@@ -15,15 +15,10 @@ def patch(t,old,new):
 js=rd('app.js')
 js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars(),home:()=>PC.home()}[h]||weapons)()')
 js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters|home)$/.test(h);p.innerHTML')
-js=patch(js,'data-id="${esc(id)}">Open and track</button>','data-id="${esc(id)}">Open and track</button>${PC.eq(\'s\',id)}')
-js=patch(js,'data-i="${D.presets.indexOf(p)}">Use this build</button>','data-i="${D.presets.indexOf(p)}">Use this build</button>${PC.eq(\'p\',D.presets.indexOf(p))}')
-js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}<button data-act="copyb">Copy as text</button>')
-js=patch(js,"'activities','week']","'activities','week','gunmods']")
+js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}${items[b.id]?`<button data-pc="bpage" data-v="s${esc(b.id)}">See its page</button>`:\'\'}<button data-act="copyb">Copy as text</button>')
+js=patch(js,"'activities','week']","'activities','week','gunmods','artifacts']")
 js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
 js=patch(js,"purp();$('#back').hidden=","purp();PC.look(h);$('#back').hidden=")
-js=patch(js,'<div class="card"><h3 style="margin:0">${esc(b.n||\'Untitled build\')}','<div class="card ${b.e}"><h3 style="margin:0">${esc(b.n||\'Untitled build\')}')
-js=patch(js,'${pc.map(p=>`<div class="card">','${pc.map(p=>`<div class="card ${p.e}">')
-js=patch(js,'data-act="newb">Make a build</button>','data-act="newb">Make a build</button><button data-pc="tolo">Copy my in-game loadouts</button>')
 js=patch(js,'Saved on this device only. Sign in to Claude to sync.','Saved on this PC.')
 js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.panel(n)+`<div class=\"pan\"><h3>${n?'Or update from DIM files'")
 js=patch(js,"'Bring in your guns and armour'","'Or bring in DIM files'")
@@ -46,24 +41,34 @@ js=js[:js.index(a)]+'if(o.n)v=PC.guns();'+js[js.index(b)+len(b):]
 js=patch(js,'return PC.panel(n)+','return PC.panel(n)+v+')
 js=patch(js,"in your own private list.</p>'}</div>${v}`}","in your own private list.</p>'}</div>`}")
 # armour mods: every starter build has its own, they're listed with the build, and picking a build brings them along
-js=patch(js,'arm:[],mods:{},got:{},note:p.how}','arm:[],mods:PC.modsOf(p),got:{},note:p.how}')
-js=patch(js,'b.asp=[...p.asp];b.frag=[...p.frag];const e=exo(b)','b.asp=[...p.asp];b.frag=[...p.frag];b.mods=PC.modsOf(p);const e=exo(b)')
-js=patch(js,'</p></details><p>${esc(p.how)}</p>','</p></details>${PC.starter(p)}<p>${esc(p.how)}</p>')
+js=patch(js,'arm:[],mods:{},got:{},note:p.how}','arm:[],mods:PC.modsOf(p),art:BP.artOf(p),got:{},note:p.how}')
+js=patch(js,'b.asp=[...p.asp];b.frag=[...p.frag];const e=exo(b)','b.asp=[...p.asp];b.frag=[...p.frag];b.mods=PC.modsOf(p);b.art=BP.artOf(p);const e=exo(b)')
 # weapon mods: on each gun's page, and with each gun in the build maker
 js=patch(js,'<div class="cols">${tr}</div>${v}','<div class="cols">${tr}</div>${PC.gmod(w)}${v}')
 js=patch(js,"</span>`:'<b>Empty</b>'}<div class=\"acts\"","</span>${PC.edGun(b,w)}`:'<b>Empty</b>'}<div class=\"acts\"")
-js=patch(js,'${PS[b.q]}</span>${progbar(b)}','${PS[b.q]}</span>${progbar(b)}${PC.modBox(b)}')
 js=patch(js,'<details><summary>Armour mods</summary>','${PC.edMods(b)}<details><summary>Choose the mods yourself</summary>')
-js=patch(js,"${b.set2}`:''),'Stats: '+","${b.set2}`:''),PC.modText(b),'Stats: '+")
+js=patch(js,"${b.set2}`:''),'Stats: '+","${b.set2}`:''),PC.modText(b),BP.text(b),'Stats: '+")
 js=patch(js,'<div class="acts"><button class="go" data-act="useact"','${PC.modBox(b)}<div class="acts"><button class="go" data-act="useact"')
 # app.js keeps everything inside one { } block, so the sign-in code goes at the top of that block
 if js.count('\n{\n')+js.startswith('{\n')!=1:raise SystemExit('The web app changed: no single opening block')
+# the Builds tab is our own: a card for each build, which opens a page with everything about it
+a,b='function builds(){const m=','\nconst blank=()=>'
+if js.count(a)!=1 or js.count(b)!=1:raise SystemExit('The web app changed: the Builds tab moved')
+js=js[:js.index(a)]+'const builds=()=>BP.list();'+js[js.index(b):]
+js=patch(js,"if(h.startsWith('gun-'))weapon(h.slice(4));else if","if(h.startsWith('gun-'))weapon(h.slice(4));else if(h.startsWith('build-'))BP.page(decodeURIComponent(h.slice(6)));else if")
+js=patch(js,r"/^(editor|activity|act-\d+)$/.test(h)?'builds'",r"/^(editor|activity|act-\d+|build-.+)$/.test(h)?'builds'")
+js=patch(js,'!/^(gun-|editor|act)/.test(h)','!/^(gun-|editor|act|build-)/.test(h)')
+js=patch(js,'editor|activity|signin|characters|home)$/.test(h);p.innerHTML','editor|activity|signin|characters|home|build-.+)$/.test(h);p.innerHTML')
+js=patch(js,"/^(editor|activity)$/.test(was)?'builds'","/^(editor|activity|build-.+)$/.test(was)?'builds'")
+js=patch(js,'<section class="b"><label>Notes and how to play it','${BP.edArt(b)}<section class="b"><label>Notes and how to play it')
+js=patch(js,'<h3>${c}: ${esc(p.n)}</h3>','<h3><a href="#build-a${i}-${c}">${c}: ${esc(p.n)}</a></h3>')
+js=patch(js,'data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>','data-pc="bpage" data-v="a${i}-${c}">See the full build</button><button data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1
-js=js[:i+2]+open(os.path.join(here,'app','ui','pc.js'),encoding='utf-8').read()+js[i+2:]
+js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js'))+js[i+2:]
 wr('app.js',js)
 h=rd('index.html')
 h=patch(h,'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pc.css">')
-h=patch(h,'<a id="abt" href="#about">About</a>','<a id="abt" href="#about">About</a><a id="acct" href="#signin">Sign in</a>')
+h=patch(h,'<a id="abt" href="#about">About</a>','<a id="abt" href="#about">About</a><a id="acct" href="#signin">Sign in</a><span id="ver" title="The version of the app you’re on"></span>')
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
 h=patch(h,'<a href="#gear">','<a href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-8 8-8s8 3 8 8"/></svg>Characters</a>\n<a href="#gear">')
 h=patch(h,'Back</button>','Back</button><a id="hm" href="#home" aria-label="Home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9"/></svg><span>Home</span></a>')
@@ -171,6 +176,33 @@ AP={k:[v['displayProperties']['name'],px(v['displayProperties'].get('icon')),re.
 AE=next(k for k,v in I.items() if cat(k)=='artifact_perks' and v['displayProperties'].get('name')=='Empty Artifact Mod')
 LO={'n':{k:v['name'] for k,v in DEF('LoadoutName').items() if v.get('name')},'i':{k:px(v['iconImagePath']) for k,v in DEF('LoadoutIcon').items() if v.get('iconImagePath')},'c':{k:px(v['colorImagePath']) for k,v in DEF('LoadoutColor').items() if v.get('colorImagePath')}}
 if len(ART)<7 or len(AP)<100 or not all(LO.values()):raise SystemExit('Artifacts or loadout names are missing from the game data')
+# the artifact each starter build wears, and what the build maker offers: seven slots, two for tier 1 perks, three for tiers 1 and 2, two for any
+AB=json.load(open(os.path.join(here,'tools','build_arts.json'),encoding='utf-8'));PSD=DEF('PlugSet');AD={'a':{},'p':{},'r':{},'checked':AB['checked']}
+for k,(n,ic) in ART.items():
+    s=[str(x.get('reusablePlugSetHash')) for x in I[k]['sockets']['socketEntries']][:7]
+    if not(s[0]==s[1] and s[2]==s[3]==s[4] and s[5]==s[6]):raise SystemExit(f'{n} no longer has its perk slots in the usual order')
+    l=[[str(x['plugItemHash']) for x in PSD[z]['reusablePlugItems'] if str(x['plugItemHash']) in AP] for z in(s[0],s[2],s[5])]
+    if not set(l[0])<set(l[1])<set(l[2]):raise SystemExit(f'{n} no longer has its perks in tiers')
+    said=I[k]['displayProperties'].get('description','');lst=lambda w:[x for x in re.findall(r'\[([^\]]+)\]',(re.findall(w+r':(.*)',said)+[''])[0]) if x not in('Kill','Special Grenade Launcher')]
+    AD['a'][k]={'n':n,'i':ic,'t':[l[0],[x for x in l[1] if x not in l[0]],[x for x in l[2] if x not in l[1]]],'e':lst('Elements'),'w':lst('Weapons')}
+    low2={AP[x][0].lower():x for x in l[2]};AD['r'][k]={}
+    for r,names in AB['tiers'].get(n,{}).items():
+        for x in names:
+            if x.lower() in low2:AD['r'][k][low2[x.lower()]]=r
+            else:print('WARNING: the Aegis tier for',x,'is for a perk no longer on',n)
+    for x in l[2]:AD['p'][x]=[*AP[x],*([AB['bugs'][AP[x][0]]] if AP[x][0] in AB['bugs'] else [])]
+AN={v['n']:k for k,v in AD['a'].items()};left=dict(AB['builds'])
+for p in PS:
+    m=left.pop(p['c']+'|'+p['n'],None)
+    if not m or m['a'] not in AN:print('WARNING: no artifact for the starter build',p['c'],p['n']);continue
+    t=AD['a'][AN[m['a']]]['t'];got=[]
+    for j,n in enumerate(m['p']):
+        h=next((x for x in sum(t[:[1,1,2,2,2,3,3][j]],[]) if AP[x][0]==n),'')
+        if n and(not h or h in got):print('WARNING: left',n,'off the artifact for',p['c'],p['n']);h=''
+        got.append(h)
+    p['art']={'h':AN[m['a']],'p':got,'why':m['why'],'src':m['src']}
+if left:print('WARNING: artifacts for builds that no longer exist:',', '.join(left))
+wr('presets.json',json.dumps(PS,ensure_ascii=False,separators=(',',':')));wr('artifacts.json',json.dumps(AD,ensure_ascii=False,separators=(',',':')))
 # home page: who sells guns, which vendor a sub-menu belongs to, what things cost, and activity names
 VD=DEF('Vendor');vn=lambda v:(v.get('displayProperties')or{}).get('name','');up={}
 for k,v in VD.items():
