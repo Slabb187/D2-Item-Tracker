@@ -1,7 +1,7 @@
 # Make the PC copy of the roll library: copies the web app's site folder, patches in the sign-in page,
 # bundles the font, and writes hashes.json (every Bungie item number -> the entry in this library).
 # usage: python3 -I tools/build_site.py SITE_DIR ITEMS_JSON OUT_DIR
-import json,re,sys,os,io,shutil,hashlib,importlib.util,tempfile,urllib.request
+import json,re,sys,os,io,shutil,time,hashlib,importlib.util,tempfile,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 src,items,out=sys.argv[1:4]
@@ -16,7 +16,13 @@ js=rd('app.js')
 js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars(),home:()=>PC.home(),weekly:()=>WK.page()}[h]||weapons)()')
 js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters|weekly|home)$/.test(h);p.innerHTML')
 js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}${items[b.id]?`<button data-pc="bpage" data-v="s${esc(b.id)}">See its page</button>`:\'\'}<button data-act="copyb">Copy as text</button>')
-js=patch(js,"'activities','week']","'activities','week','gunmods','artifacts']")
+js=patch(js,"'activities','week']","'activities','week','gunmods','artifacts','find']")
+# the Armour page opens with a search over every set and piece (app/ui/armour.js), and its tabs keep their class and slot filters
+js=patch(js,"old:'Older armour'}[v]}</h2><div class=\"seg\">","old:'Older armour'}[v]}</h2>${AR.bar()}<div class=\"seg\">")
+js=patch(js,"${v==='guide'?'':`<div class=\"filters\"><input id=\"aq\" type=\"search\" aria-label=\"Search armour\" placeholder=\"Search a name or effect\" value=\"${esc(S.ar.t||'')}\">","${`<div class=\"filters\" id=\"af\">")
+js=patch(js,"${v==='sets'?'':`<select id=\"a-s\"","${`<select id=\"a-s\"")
+js=patch(js,"function alist(){const v=","function alist(){if(AR.find())return;const v=")
+js=patch(js," arv(){S.ar={...S.ar,v:d.v,t:''};"," arp(){AR.pick(d.v)},arx(){AR.clear()},arv(){S.ar={...S.ar,v:d.v,t:'',p:''};")
 js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
 js=patch(js,"purp();$('#back').hidden=","purp();PC.look(h);$('#back').hidden=")
 js=patch(js,'Saved on this device only. Sign in to Claude to sync.','Saved on this PC.')
@@ -71,7 +77,7 @@ js=patch(js,'<section class="b"><label>Notes and how to play it','${BP.edArt(b)}
 js=patch(js,'<h3>${c}: ${esc(p.n)}</h3>','<h3><a href="#build-a${i}-${c}">${c}: ${esc(p.n)}</a></h3>')
 js=patch(js,'data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>','data-pc="bpage" data-v="a${i}-${c}">See the full build</button><button data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1
-js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js','gear.js','week.js'))+js[i+2:]
+js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js','gear.js','week.js','armour.js'))+js[i+2:]
 wr('app.js',js)
 h=rd('index.html')
 h=patch(h,'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pc.css">')
@@ -94,7 +100,13 @@ for f in os.listdir(out):
     if re.fullmatch(r'art-\d+\.webp',f):os.remove(os.path.join(out,f))
 shutil.copy(os.path.join(here,'app','ui','pc.css'),out)
 # font, kept in the app so it works offline
-get=lambda u:urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'})).read()
+# a server's short hiccup is tried again rather than ending the build
+def get(u):
+    for wait in(2,5,15,0):
+        try:return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'}),timeout=60).read()
+        except OSError as e:
+            if not wait or 400<=getattr(e,'code',500)<500:raise
+            time.sleep(wait)
 css=get('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@85..115,400..700&display=swap').decode()
 for i,u in enumerate(dict.fromkeys(re.findall(r'url\((https[^)]+)\)',css))):
     open(os.path.join(out,f'archivo-{i}.woff2'),'wb').write(get(u));css=css.replace(u,f'archivo-{i}.woff2')
@@ -242,6 +254,9 @@ os.makedirs(os.path.join(out,'wk'))
 def shot(k,u):
     im=Image.open(io.BytesIO(keep(BN+u))).convert('RGB');w,h1=im.size;h2=min(h1,w*9//16);im.crop((0,(h1-h2)//2,w,(h1+h2)//2)).resize((224,126),Image.LANCZOS).save(os.path.join(out,'wk',k+'.webp'),quality=80,method=6);return k
 WKL=wm.make(I,DEF,J,px,here,shot);wr('weekly.json',json.dumps(WKL,ensure_ascii=False,separators=(',',':')))
+# where every set drops, boss by boss, for the search on the Armour page
+sp=importlib.util.spec_from_file_location('find',os.path.join(here,'tools','find.py'));fm=importlib.util.module_from_spec(sp);sp.loader.exec_module(fm)
+wr('find.json',json.dumps(fm.make(I,DEF,here,J('sets'),J('legacy'),WKL),ensure_ascii=False,separators=(',',':')))
 print('weekly',len(WKL['k']),'kinds of activity,',len(WKL['b']),'bounties,',len(WKL['hub']),'challenges')
 COLS=20;sheet=Image.new('RGBA',(COLS*64,-(-len(pix)//COLS)*64))
 with ThreadPoolExecutor(12) as ex:
