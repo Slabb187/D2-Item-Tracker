@@ -57,25 +57,26 @@ function modsFor(open, H) {
   return out;
 }
 // What the page needs to choose pieces
-const forPage = (S, H) => ({ chars: S.chars.map(c => ({ ...c, mods: modsFor(S.open[c.id] || {}, H), lo: S.saved?.[c.id] || [] })),
+const forPage = (S, H) => ({ name: S.me.name, chars: S.chars.map(({ at, ...c }) => ({ ...c, mods: modsFor(S.open[c.id] || {}, H), lo: S.saved?.[c.id] || [] })),
   subs: [...S.items.values()].filter(i => i.sub && !i.post).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, sockets: i.sockets })),
   arts: [...S.items.values()].filter(i => i.art).map(i => ({ id: i.id, h: i.h, loc: i.loc, eq: i.eq, on: i.sockets.map(s => s.p) })),
   items: [...S.items.values()].filter(i => !i.sub && !i.art).map(i => ({ id: i.id, h: i.h, slot: i.slot, x: i.x, c: i.c, loc: i.loc, eq: i.eq, post: i.post, locked: i.locked, crafted: i.crafted, mw: i.mw, tier: i.tier, st: i.st, light: i.light, cap: i.cap, ms: modSlots(i, H), gm: gunMod(i, H), on: i.sockets.map(s => s.p),
   plugs: [...new Set([...i.sockets.map(s => s.p), ...(i.crafted ? [] : Object.values(i.re).flat())].filter(Boolean))] })) });
 
 async function run({ S, H, job, post, say, stopped = () => false, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
-  const char = S.chars.find(c => c.id === job.char) || (job.moves && S.chars[0]), problems = [], notes = [], done = { moved: 0, equipped: 0, set: 0 };
+  let lost = false; // something wasn't where we thought, or wouldn't move
+  const char = S.chars.find(c => c.id === job.char) || ((job.moves || job.lock) && S.chars[0]), problems = [], notes = [], done = { moved: 0, equipped: 0, set: 0 };
   if (!char) throw new Error('That character is no longer on this account.');
   const name = i => i.sub ? `your ${CLASS[i.c]} subclass` : H.art[i.h]?.[0] || H.n[i.h] || 'that piece', owner = id => CLASS[S.chars.find(c => c.id === id)?.c] || 'character';
   const want = (job.items || []).map(id => S.items.get(id)).filter(Boolean), moves = (job.moves || []).map(m => ({ i: S.items.get(m.id), to: m.to })).filter(m => m.i && (m.to === 'vault' || S.chars.some(c => c.id === m.to))), wanted = new Set([...want, ...moves.map(m => m.i)].map(i => i.id));
-  if (want.length < (job.items || []).length || moves.length < (job.moves || []).length) problems.push('A piece you picked isn’t on your account any more, so it was skipped.');
+  if (want.length < (job.items || []).length || moves.length < (job.moves || []).length) { lost = true; problems.push('A piece you picked isn’t on your account any more, so it was skipped.'); }
 
   // One change at a time, a little apart, and wait when Bungie asks for it
-  async function act(path, body, gap = 120) {
+  async function act(path, body, gap = 100) {
     for (let n = 0; ; n++) {
       if (stopped()) throw new Error('Stopped.');
-      const r = await post(path, { membershipType: S.me.membershipType, ...body });
-      await wait(gap);
+      const from = Date.now(), r = await post(path, { membershipType: S.me.membershipType, ...body });
+      await wait(Math.max(0, gap - (Date.now() - from)));
       if (r.ErrorCode === 1) return r.Response;
       if (n < 3 && (r.ThrottleSeconds > 0 || [31, 35, 36, 37, 51, 54, 56, 57, 1672].includes(r.ErrorCode))) { await wait(Math.min(30, Math.max(2, r.ThrottleSeconds || 0)) * 1000); continue; }
       if (SCOPE.has(r.ErrorCode)) throw new SignInError('Bungie hasn’t given this app permission to move and equip gear. Sign out, sign in again and allow it.');
@@ -119,11 +120,16 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
     if (to !== 'vault') { await room(to, i.slot); await transfer(i, false, to); }
     done.moved++;
   }
-  const guard = async (what, f) => { try { await f(); return true; } catch (e) { if (e instanceof SignInError || e instanceof InActivity || e.message === 'Stopped.') throw e; problems.push(`${what}: ${e.message}.`.replace(/\.\.$/, '.')); return false; } };
+  const guard = async (what, f, place) => { try { await f(); return true; } catch (e) { if (e instanceof SignInError || e instanceof InActivity || e.message === 'Stopped.') throw e; if (place) lost = true; problems.push(`${what}: ${e.message}.`.replace(/\.\.$/, '.')); return false; } };
 
   for (const { i, to } of [...moves, ...want.map(i => ({ i, to: char.id }))]) {
-    try { await guard(name(i), () => bring(i, to)); }
+    try { await guard(name(i), () => bring(i, to), true); }
     catch (e) { if (!(e instanceof InActivity)) throw e; problems.push(`${name(i)}: your ${owner(i.loc)} is wearing it, and Bungie wouldn’t take it off just now.`); }
+  }
+  for (const { id, on } of job.lock || []) {
+    const i = S.items.get(id); if (!i || i.locked === !!on) continue;
+    say(`${on ? 'Locking' : 'Unlocking'} ${name(i)}`);
+    await guard(name(i), async () => { await act('/Destiny2/Actions/Items/SetLockState/', { state: !!on, itemId: i.id, characterId: i.loc === 'vault' ? char.id : i.loc }); i.locked = !!on; done.set++; });
   }
   const sub = job.sub && [...S.items.values()].find(i => i.sub && i.loc === char.id && i.sub[1] === job.sub.e);
   if (job.sub && !sub) problems.push('That subclass isn’t unlocked on this character.');
@@ -146,11 +152,11 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       const code = Object.fromEntries((r?.equipResults || []).map(x => [x.itemInstanceId, x.equipStatus]));
       const left = put.filter(i => { if (code[i.id] === 1) wear(i); return code[i.id] !== 1; });
       if (left.length && left.every(i => PLACE.has(code[i.id]))) throw new InActivity();
-      for (const i of left) await guard(name(i), async () => { await act('/Destiny2/Actions/Items/EquipItem/', { itemId: i.id, characterId: char.id }); wear(i); });
+      for (const i of left) await guard(name(i), async () => { await act('/Destiny2/Actions/Items/EquipItem/', { itemId: i.id, characterId: char.id }); wear(i); }, true);
     }
 
     async function insert(i, idx, h, cid = char.id) {
-      try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: cid }, 550);
+      try { const r = await act('/Destiny2/Actions/Items/InsertSocketPlugFree/', { plug: { socketIndex: idx, socketArrayType: 0, plugItemHash: +h }, itemId: i.id, characterId: cid }, 500);
         const now = r?.item?.sockets?.data?.sockets; if (now?.length) i.sockets = sockOf(now); else i.sockets[idx].p = String(h);
       } catch (e) { if (e.code && e.code !== 1679) e.message = `Bungie refused it, saying “${e.message}” (${e.code})${open[h] === false ? '. It may not be unlocked on this character' : ''}`; if (e.code !== 1679) throw e; }
       if (i.sub) subOf(i.sockets, i.sub[2], H);
@@ -237,7 +243,7 @@ async function run({ S, H, job, post, say, stopped = () => false, wait = ms => n
       if (need > cap) problems.push(`Those mods need ${need} energy and ${name(fit)} has ${cap}, so nothing was changed.`);
       else for (const o of left.sort((a, b) => cost(a.h) - cost(a.s[1]) - cost(b.h) + cost(b.s[1]))) { say(`Setting mods on ${name(fit)}`); await guard(`${called(o.h)} on ${name(fit)}`, () => insert(fit, o.k, o.h, fit.loc === 'vault' ? char.id : fit.loc)); }
     }
-  } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems, notes: [] }; throw e; }
-  return { waiting: false, done, problems, notes };
+  } catch (e) { if (e instanceof InActivity) return { waiting: true, done, problems, notes: [], lost }; throw e; }
+  return { waiting: false, done, problems, notes, lost };
 }
 module.exports = { readState, forPage, run, InActivity };

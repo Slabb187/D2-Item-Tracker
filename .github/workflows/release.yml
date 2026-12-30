@@ -19,6 +19,8 @@ jobs:
         run: node test/equip.js
       - name: Test the app against a stand-in for Bungie
         run: node test/run.js
+      - name: Test staying signed in, quick changes and opening offline
+        run: node test/stay.js
       - name: Build the installer, and a newer one to update to
         run: |
           pub="-c.publish.provider=github -c.publish.owner=${GITHUB_REPOSITORY%/*} -c.publish.repo=${GITHUB_REPOSITORY#*/}"

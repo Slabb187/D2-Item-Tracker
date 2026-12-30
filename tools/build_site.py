@@ -20,9 +20,7 @@ js=patch(js,"'activities','week']","'activities','week','gunmods','artifacts']")
 js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
 js=patch(js,"purp();$('#back').hidden=","purp();PC.look(h);$('#back').hidden=")
 js=patch(js,'Saved on this device only. Sign in to Claude to sync.','Saved on this PC.')
-js=patch(js,"return`<div class=\"pan\"><h3>${n?'Update from DIM'","return PC.panel(n)+`<div class=\"pan\"><h3>${n?'Or update from DIM files'")
-js=patch(js,"'Bring in your guns and armour'","'Or bring in DIM files'")
-js=patch(js,'This app can’t sign in to Bungie itself. Destiny Item Manager (DIM) can, and it lets you download everything you own as a file that this app reads.','If you’d rather not sign in here, Destiny Item Manager (DIM) lets you download everything you own as files that this app reads.')
+js=patch(js,'This app can’t sign in to Bungie itself. Destiny Item Manager (DIM) can, and it lets you download everything you own as a file that this app reads.','Destiny Item Manager (DIM) lets you download everything you own as files that this app reads. Signing in with Bungie shows more, because these files have no moves, mods or armour stats.')
 js=patch(js,'weapons and is checked for changes every Wednesday morning.','weapons. This PC version holds the data it was built with, and newer data arrives when the app updates itself.')
 # the guns and armour you own can be moved and equipped from their own pages
 js=patch(js,"$('#main').innerHTML=head+`<div class=\"two\">","$('#main').innerHTML=head+PC.copies(h)+`<div class=\"two\">")
@@ -34,12 +32,21 @@ js=patch(js,"x.split('.').map(Number):[]),f:f||''})}","x.split('.').map(Number):
 js=patch(js,"(/crafted/i.test(r[at('crafted')]||'')?'C':''))}","(/crafted/i.test(r[at('crafted')]||'')?'C':'')+PC.csvAt(r[at('owner')],r[at('equipped')]))}")
 js=patch(js,'${own().w[w.h]?`<span class="src c">You own ${own().w[w.h].length}</span>`:\'\'}','${PC.have(w.h)}')
 js=patch(js,'${w.a}</span>${dropAt(w)}<span class="best">','${w.a}</span>${dropAt(w)}${PC.have(w.h)}<span class="best">')
+# My gear is our own (app/ui/gear.js). The web app's page still draws saved drops and the DIM wish list
 a,b='if(o.n){const l=owned(),',"so they have no verdict.</p>`:''}`}"
 if js.count(a)!=1 or js.count(b)!=1:raise SystemExit('The web app changed: the list of owned guns moved')
-js=js[:js.index(a)]+'if(o.n)v=PC.guns();'+js[js.index(b)+len(b):]
-# the guns come before the DIM instructions, so they aren't at the bottom of the page
-js=patch(js,'return PC.panel(n)+','return PC.panel(n)+v+')
-js=patch(js,"in your own private list.</p>'}</div>${v}`}","in your own private list.</p>'}</div>`}")
+js=js[:js.index(a)]+js[js.index(b)+len(b):]
+js=patch(js,"function gear(){const l=list('roll'),v=S.gv||'',","function gear(){GEAR.page()}\nfunction gear0(){const l=list('roll'),v=S.gv==='wish'?'wish':'',")
+i=js.index("seg=`<div class=\"seg\">${[['','Saved drops'],['own','What I own'],['wish','DIM wish list']]");j=js.index("join('')}</div>`;",i)+len("join('')}</div>`;")
+js=js[:i]+'seg=`<div class="cbar"><h2>My gear</h2>${GEAR.tabs()}</div>`;'+js[j:]
+js=patch(js,"<h2>${v==='own'?'What I own':'DIM wish list'}</h2>${seg}${v==='own'?ownView():wishView()}","${seg}${wishView()}")
+js=patch(js,'<h2>My gear</h2>${seg}','${seg}')
+js=patch(js,"return{s:p[b][0],q:b,sel:p[b][1]}}","return{s:p[b][0],q:b,sel:p[b][1],p}}")
+js=patch(js,'gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b})','gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b,g:S.g,bq:S.bq,be:S.be})')
+# searching the weapons: the words of each gun are put together once, not on every key
+js=patch(js,"(w.n+' '+w.t+' '+w.f+' '+(w.src||'')).toLowerCase().includes(t)||w.p.some(c=>c.some(i=>P(i).n.toLowerCase()===t))",'PC.wtext(w).includes(t)||PC.wperk(w,t)')
+# each piece of artwork is its own small file, so only what's on screen is loaded and kept in memory
+js=patch(js,"background-image:url(art-${Math.floor(i/20)}.webp);--x:${i%4};--y:${Math.floor(i%20/4)}","background-image:url(art/${i}.webp)")
 # armour mods: every starter build has its own, they're listed with the build, and picking a build brings them along
 js=patch(js,'arm:[],mods:{},got:{},note:p.how}','arm:[],mods:PC.modsOf(p),art:BP.artOf(p),got:{},note:p.how}')
 js=patch(js,'b.asp=[...p.asp];b.frag=[...p.frag];const e=exo(b)','b.asp=[...p.asp];b.frag=[...p.frag];b.mods=PC.modsOf(p);b.art=BP.artOf(p);const e=exo(b)')
@@ -58,13 +65,13 @@ js=js[:js.index(a)]+'const builds=()=>BP.list();'+js[js.index(b):]
 js=patch(js,"if(h.startsWith('gun-'))weapon(h.slice(4));else if","if(h.startsWith('gun-'))weapon(h.slice(4));else if(h.startsWith('build-'))BP.page(decodeURIComponent(h.slice(6)));else if")
 js=patch(js,r"/^(editor|activity|act-\d+)$/.test(h)?'builds'",r"/^(editor|activity|act-\d+|build-.+)$/.test(h)?'builds'")
 js=patch(js,'!/^(gun-|editor|act)/.test(h)','!/^(gun-|editor|act|build-)/.test(h)')
-js=patch(js,'editor|activity|signin|characters|home)$/.test(h);p.innerHTML','editor|activity|signin|characters|home|build-.+)$/.test(h);p.innerHTML')
+js=patch(js,'editor|activity|signin|characters|home)$/.test(h);p.innerHTML','editor|activity|signin|characters|home|builds|build-.+)$/.test(h);p.innerHTML')
 js=patch(js,"/^(editor|activity)$/.test(was)?'builds'","/^(editor|activity|build-.+)$/.test(was)?'builds'")
 js=patch(js,'<section class="b"><label>Notes and how to play it','${BP.edArt(b)}<section class="b"><label>Notes and how to play it')
 js=patch(js,'<h3>${c}: ${esc(p.n)}</h3>','<h3><a href="#build-a${i}-${c}">${c}: ${esc(p.n)}</a></h3>')
 js=patch(js,'data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>','data-pc="bpage" data-v="a${i}-${c}">See the full build</button><button data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1
-js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js'))+js[i+2:]
+js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js','gear.js'))+js[i+2:]
 wr('app.js',js)
 h=rd('index.html')
 h=patch(h,'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pc.css">')
@@ -77,6 +84,14 @@ h=patch(h,'<title>Destiny 2 roll library</title>','<title>D2 Mainframe</title>')
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<link rel="stylesheet" href="font.css">',h)
 if n!=1:raise SystemExit('font link not found')
 wr('index.html',h)
+AR=json.loads(rd('art.json'));sheets={};os.makedirs(os.path.join(out,'art'))
+for i in sorted(set(AR.values())):
+    n=i//20
+    if n not in sheets:sheets={n:Image.open(os.path.join(out,f'art-{n}.webp')).convert('RGB')}
+    s=sheets[n];w,h1=s.size[0]//4,s.size[1]//5;x,y=i%4,i%20//4
+    s.crop((x*w,y*h1,x*w+w,y*h1+h1)).save(os.path.join(out,'art',f'{i}.webp'),quality=84,method=4)
+for f in os.listdir(out):
+    if re.fullmatch(r'art-\d+\.webp',f):os.remove(os.path.join(out,f))
 shutil.copy(os.path.join(here,'app','ui','pc.css'),out)
 # font, kept in the app so it works offline
 get=lambda u:urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'})).read()

@@ -5,6 +5,7 @@ const REDIRECT = 'd2mainframe://signin';
 class SignInError extends Error {}
 
 function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) {
+  let ahead = 0;
   const authorizeUrl = (clientId, state) =>
     `${base}/en/oauth/authorize?${new URLSearchParams({ client_id: clientId, response_type: 'code', state })}`;
 
@@ -25,19 +26,33 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
     let r;
     try { r = await fetch(url, { ...opts, signal: AbortSignal.timeout(45000) }); }
     catch { throw new Error('Couldn’t reach Bungie. Check your internet connection and try again.'); }
+    const sent = Date.parse(r.headers.get('date') || ''); if (sent) ahead = sent - now(); // how far Bungie's clock is ahead of this PC's
     let j = null;
     try { j = await r.json(); } catch { /* an outage page, not data */ }
     return { r, j };
   }
 
+  // Bungie's answer to a sign-in or a renewal. Only an app with a client secret is given the refresh part, which lasts about 90 days
+  const grant = (keys, body) => send(`${base}/platform/app/oauth/token/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-API-Key': keys.apiKey },
+    body: new URLSearchParams({ ...body, client_id: keys.clientId, ...(keys.clientSecret && { client_secret: keys.clientSecret }) }).toString(),
+  });
+  const keepable = (keys, j, old) => {
+    const refresh = j.refresh_token || old?.refresh;
+    return { access: j.access_token, until: now() + (j.expires_in - 60) * 1000, by: keys.clientId, ...(refresh && { refresh, keep: j.refresh_token ? now() + (j.refresh_expires_in || 7776000) * 1000 : old.keep }) };
+  };
   async function token(keys, code) {
-    const { r, j } = await send(`${base}/platform/app/oauth/token/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-API-Key': keys.apiKey },
-      body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: keys.clientId }).toString(),
-    });
-    if (!r.ok || !j?.access_token) throw new SignInError(`Bungie refused the sign-in${j?.error_description ? ` (${j.error_description})` : ''}. Try again.`);
-    return { access: j.access_token, until: now() + (j.expires_in - 60) * 1000 };
+    const { r, j } = await grant(keys, { grant_type: 'authorization_code', code });
+    if (!r.ok || !j?.access_token) throw new SignInError(`Bungie refused the sign-in${j?.error_description ? ` (${j.error_description})` : ''}. ${keys.clientSecret ? 'Check the client_secret you saved, then try again.' : 'Try again.'}`);
+    return keepable(keys, j);
+  }
+  // Swaps the refresh part for a new hour, without the browser. An outage is not the same as Bungie saying no
+  async function renew(keys, tok) {
+    const { r, j } = await grant(keys, { grant_type: 'refresh_token', refresh_token: tok.refresh });
+    if (r.ok && j?.access_token) return keepable(keys, j, tok);
+    if (r.status >= 400 && r.status < 500 && r.status !== 429 && j) throw new SignInError('Bungie has ended this sign-in. Sign in again to carry on.');
+    throw new Error('Bungie couldn’t renew your sign-in just now. The app will try again.');
   }
 
   async function get(keys, tok, path) {
@@ -56,31 +71,21 @@ function makeClient({ fetch, base = 'https://www.bungie.net', now = Date.now }) 
     return j;
   }
 
-  async function profile(keys, tok, parts) {
+  // Which Destiny account this sign-in belongs to
+  async function member(keys, tok) {
     const me = await get(keys, tok, '/User/GetMembershipsForCurrentUser/');
     const l = me.destinyMemberships || [];
     if (!l.length) throw new Error('This Bungie account has no Destiny 2 characters. Did you sign in with the right one?');
     const m = l.find(x => x.membershipId === me.primaryMembershipId)
       || l.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || l[0];
+    return { membershipType: m.membershipType, membershipId: m.membershipId, name: m.bungieGlobalDisplayName || m.displayName || 'Guardian' };
+  }
+  async function profile(keys, tok, m, parts) {
     const p = await get(keys, tok, `/Destiny2/${m.membershipType}/Profile/${m.membershipId}/?components=${parts}`);
     if (!p.profileInventory?.data) throw new Error('Bungie didn’t share your vault. Check that the app’s permissions include reading your Destiny 2 vault and inventory.');
-    return { me: m, p };
+    return p;
   }
 
-  // Everything on every character and in the vault, trimmed to what the app compares
-  function trim(m, p) {
-    const sock = p.itemComponents?.sockets?.data || {}, re = p.itemComponents?.reusablePlugs?.data || {};
-    const all = [...p.profileInventory.data.items,
-      ...['characterInventories', 'characterEquipment'].flatMap(k => Object.values(p[k]?.data || {}).flatMap(c => c.items))];
-    const items = all.filter(i => i.itemInstanceId).map(i => {
-      const id = i.itemInstanceId, crafted = !!(i.state & 8), plugs = new Set();
-      (sock[id]?.sockets || []).forEach(s => s.plugHash && plugs.add(String(s.plugHash)));
-      // A crafted gun lists every perk it could be reshaped to, so count only the ones on it now
-      if (!crafted) Object.values(re[id]?.plugs || {}).flat().forEach(s => s.canInsert !== false && plugs.add(String(s.plugItemHash)));
-      return { id, h: String(i.itemHash), locked: !!(i.state & 1), crafted, plugs: [...plugs] };
-    });
-    return { name: m.bungieGlobalDisplayName || m.displayName || 'Guardian', items, at: now() };
-  }
-  return { authorizeUrl, readCallback, token, trim, profile, get, post };
+  return { authorizeUrl, readCallback, token, renew, member, profile, get, post, clock: () => now() + ahead };
 }
 module.exports = { makeClient, SignInError, REDIRECT };

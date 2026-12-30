@@ -12,7 +12,7 @@ const open = async () => { spawn(exe, ['--remote-debugging-port=9333'], { detach
   let p = await open(); await p.waitForSelector('[data-pc=in]'); assert(!await p.$('#pckeys')); await p.screenshot({ path: 'shots/win-signin.png' });
   execSync('start "" "d2mainframe://signin/?code=x^&state=forged"', { shell: 'cmd.exe' });
   await p.waitForSelector('text=didn’t start from this app', { timeout: 30000 }); console.log('Windows hands sign-in links to the app');
-  await p.click('[data-pc=skip]'); await p.waitForSelector('.row'); await p.evaluate(() => localStorage.setItem('keepme', 'yes')); await p.screenshot({ path: 'shots/win-weapons.png' });
+  await p.click('[data-pc=skip]'); await p.waitForSelector('.hb a'); await p.evaluate(() => localStorage.setItem('keepme', 'yes')); await p.screenshot({ path: 'shots/win-home.png' });
   execSync('taskkill /IM "D2 Mainframe.exe"'); await sleep(4000);
   const srv = http.createServer((q, r) => { const f = path.join(newer, path.basename(decodeURIComponent(q.url.split('?')[0]))); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
     const n = fs.statSync(f).size, m = /bytes=(\d+)-(\d*)$/.exec(q.headers.range || ''); if (m) { const a = +m[1], b = m[2] ? +m[2] : n - 1; r.writeHead(206, { 'content-range': `bytes ${a}-${b}/${n}`, 'content-length': b - a + 1 }); fs.createReadStream(f, { start: a, end: b }).pipe(r); } else { r.writeHead(200, { 'content-length': n }); fs.createReadStream(f).pipe(r); } }).listen(8099);
