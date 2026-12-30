@@ -32,7 +32,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'd2t-')), shots = path.join(root, 'shots'); fs.mkdirSync(shots, { recursive: true });
   const env = { ...process.env, D2_TEST_BASE: `http://localhost:${srv.address().port}` }, args = ['--no-sandbox', `--user-data-dir=${dir}`, app];
   const launch = () => _electron.launch({ executablePath: exe, args, env });
-  let e = await launch(), p = await e.firstWindow(); const errs = [];
+  let e = await launch(), p = await e.firstWindow(); const errs = [], size = (width, height) => p.setViewportSize({ width, height }); await size(1360, 880); // whatever the screen here is
   const watch = () => { p.on('pageerror', x => errs.push(x.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); }; watch();
   const text = () => p.textContent('#main'), shot = f => p.screenshot({ path: path.join(shots, f + '.png') });
   const link = u => new Promise(r => spawn(exe, [...args, u], { env, stdio: 'ignore' }).on('exit', r));
@@ -175,7 +175,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   assert(await p.evaluate(() => document.fonts.check('16px Archivo')));
   // Nothing in the header may overlap, and no page may scroll sideways, at any window width
   for (const w of [400, 700, 800, 1000, 1120, 1280]) {
-    await e.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0].setSize(w, 800), w); await p.waitForTimeout(250);
+    await size(w, 800); await p.waitForTimeout(250);
     for (const h of ['home', 'signin', 'weapons', 'builds', 'build-p0', 'characters', 'gear']) {
       await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(150);
       for (const long of [false, true]) {
@@ -189,7 +189,7 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
       if (w === 800) await shot('w800-' + h);
     }
   }
-  await e.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(420, 800)); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); await p.evaluate(() => { location.hash = 'characters'; }); await p.waitForTimeout(300); await shot('narrow-characters'); await p.evaluate(() => { location.hash = 'home'; }); await p.waitForTimeout(300); await shot('narrow-home'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'characters overflows'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
-  await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.deepEqual((await inv()).w.map(x => x.split('~').pop()).sort(), ['e2', 'v'], 'gear and its places survive a restart'); await e.close();
+  await size(420, 800); await p.evaluate(() => { location.hash = 'signin'; }); await p.waitForTimeout(400); await shot('narrow'); await p.evaluate(() => { location.hash = 'characters'; }); await p.waitForTimeout(300); await shot('narrow-characters'); await p.evaluate(() => { location.hash = 'home'; }); await p.waitForTimeout(300); await shot('narrow-home'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'characters overflows'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow overflows');
+  await e.close(); mode = 'ok'; e = await launch(); p = await e.firstWindow(); watch(); await size(1360, 880); await p.waitForSelector('#main h2'); await p.waitForTimeout(500); assert.deepEqual((await inv()).w.map(x => x.split('~').pop()).sort(), ['e2', 'v'], 'gear and its places survive a restart'); await e.close();
   srv.close(); console.log('page errors', errs); assert.equal(errs.length, 0); console.log('ALL PASSED');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

@@ -194,7 +194,9 @@ body{font-size:15.5px}
 .sets{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-top:12px;scrollbar-width:thin}.sets button{flex:none;display:flex;align-items:center;gap:9px;padding:5px 12px 5px 8px;text-align:left;line-height:1.25;font-size:14px;background:var(--pan)}.sets button[aria-pressed=true]{background:var(--acc);color:var(--dark)}.pips{display:flex;gap:3px;margin-top:4px}.pips i{width:13px;height:4px;border-radius:2px;background:#ffffff2b}.pips i.on{background:var(--acc)}.sets [aria-pressed=true] .pips i{background:#0003}.sets [aria-pressed=true] .pips i.on{background:var(--dark)}
 .selb{position:sticky;bottom:14px;z-index:9;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#363a48;border-radius:14px;padding:10px 10px 10px 18px;box-shadow:0 10px 34px #000a;margin-bottom:28px}.selb button{background:#ffffff1f}.selb .grow1{flex:1}.selb .mt{color:var(--dim)}
 .dimd{margin-top:8px}.dimd .pan{margin-top:8px}
-@media(max-width:1080px){[data-page=gear] .pick{display:flex}.gcols,.gcols.g5{grid-template-columns:minmax(0,1fr)}.gcol:not(.now){display:none}.gcol>h3{display:none}.gcol{padding-top:6px}}
+[data-page=gear] .pick{display:none}
+@media(max-width:1080px){[data-page=gear] .pick:has(+.g5){display:flex}.gcols.g5{grid-template-columns:minmax(0,1fr)}.g5 .gcol:not(.now){display:none}.g5 .gcol>h3{display:none}.g5 .gcol{padding-top:6px}.gcols{gap:10px}}
+@media(max-width:940px){[data-page=gear] .pick{display:flex}.gcols{grid-template-columns:minmax(0,1fr)}.gcol:not(.now){display:none}.gcol>h3{display:none}.gcol{padding-top:6px}}
 @media(max-width:1300px) and (min-width:1081px){.g5 .gs{gap:4px 7px}.g5 .ga>.ic{--s:36px}.g5 .gr{padding:8px 7px}}
 @media(max-width:760px){.gt1 label{flex:1 1 40%;max-width:none}.gt1 .gq{flex:1 1 100%}.selb{bottom:78px}.lv.out{flex-wrap:wrap}.lv.out span{flex:1 1 200px}}
 /* Characters: dragging, and things on their way */
@@ -221,3 +223,4 @@ body{min-height:100vh}header>.in{max-width:1480px!important}@media(min-width:761
 .way{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 14px 12px 20px}.way>*{margin:0}.way .acts{margin-left:auto}.way h3{font-size:17px}
 .fl{display:flex;flex-wrap:wrap;gap:8px}.fl>*{min-height:38px;padding:6px 13px;font-size:15px;margin:0;display:inline-flex;align-items:center}
 .why1{margin:18px 0 0}
+@media(max-width:1240px){.gcols:not(.g5) .gp{white-space:normal}}

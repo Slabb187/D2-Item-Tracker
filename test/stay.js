@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (what, f,
 (async () => {
   await new Promise(r => srv.listen(0, r)); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'd2s-')), shots = path.join(root, 'shots'); fs.mkdirSync(shots, { recursive: true });
   const env = { ...process.env, D2_TEST_BASE: `http://localhost:${srv.address().port}`, D2_TEST_BUILT: '1' }, args = ['--no-sandbox', `--user-data-dir=${dir}`, app], errs = [];
-  let e, p; const open = async () => { e = await _electron.launch({ executablePath: exe, args, env }); p = await e.firstWindow(); p.on('pageerror', x => errs.push(x.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.waitForSelector('#main h2'); };
+  let e, p; const open = async () => { e = await _electron.launch({ executablePath: exe, args, env }); p = await e.firstWindow(); await p.setViewportSize({ width: 1360, height: 880 }); p.on('pageerror', x => errs.push(x.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.waitForSelector('#main h2'); };
   const go = h => p.evaluate(x => { location.hash = x; }, h), shot = n => p.screenshot({ path: path.join(shots, n + '.png') }), dot = () => p.$eval('#acct .dot', x => x.className);
   const signIn = async sel => { const f = path.join(dir, 'test-authorize.txt'); fs.rmSync(f, { force: true }); await p.click(sel); await until('sign-in page', () => fs.existsSync(f)); await sleep(100); const u = new URL(fs.readFileSync(f, 'utf8')).searchParams; await new Promise(r => spawn(exe, [...args, `d2mainframe://signin/?code=good&state=${u.get('state')}`], { env, stdio: 'ignore' }).on('exit', r)); return u; };
 
