@@ -75,7 +75,7 @@ function weekly({ W, G, names = {}, now = G.at }) {
     if (feat && objs(k).some(h => others(c, h) || pubOn.has(k)) || !ph && W.k[k].m && c.open.has(k) && G.milestones?.[W.k[k].m]) return done(x);
     return ph?.n ? part({ ...x, p: ph.n, q: ph.l.length, u: 'encounters' }) : todo({ ...x, ...(ph && { p: 0, q: ph.l.length, u: 'encounters' }) });
   }
-  const bigRow = (k, feat, about) => { const w = W.k[k]; return { k, n: w.n, pic: w.p, l: w.l, tag: feat ? 'Featured' : always.has(k) ? 'Every week' : '', need: feat || always.has(k) ? 1 : 0, d: [W.about[about], w.d].filter(Boolean).join(' '), e: w.e, gives: gives(k), st: each(c => big(c, k, feat || always.has(k))) }; };
+  const bigRow = (k, feat, about) => { const w = W.k[k]; return { k, n: w.n, pic: w.p, l: w.l, tag: feat ? 'Featured' : always.has(k) ? 'Every week' : '', need: feat || always.has(k) ? 1 : 0, un: !feat && always.has(k) ? Math.max(...objs(k).map(o => W.o[o][2])) : 1, d: [W.about[about], w.d].filter(Boolean).join(' '), e: w.e, gives: gives(k), st: each(c => big(c, k, feat || always.has(k))) }; };
   const fr = featured('raid'), fd = featured('dungeon'), keys = t => Object.keys(W.k).filter(k => k.startsWith(t + ':'));
   const g1 = group('feat', 'Featured raids and dungeons', 'These have a weekly reward on each character.');
   fr.forEach(k => put(g1, bigRow(k, true, 'raid'))); keys('raid').filter(k => always.has(k)).forEach(k => put(g1, bigRow(k, false, 'raidA'))); fd.forEach(k => put(g1, bigRow(k, true, 'dungeon'))); keys('dungeon').filter(k => always.has(k)).forEach(k => put(g1, bigRow(k, false, 'dungeonA')));
@@ -84,7 +84,7 @@ function weekly({ W, G, names = {}, now = G.at }) {
   const g2 = group('portal', 'Portal Ops', 'Weekly rewards from the Portal.');
   for (const k of ['play:fireteam', 'play:arena', 'play:crucible']) if (W.k[k]) {
     const steps = objs(k).map(h => [h, W.o[h][1], W.o[h][2]]).sort((a, b) => a[1] - b[1]), all = steps.reduce((n, s) => n + s[2], 0);
-    put(g2, { k, n: W.k[k].n, need: 1, d: W.about.play, gives: ['Masterworked weapon', 'Higher tier gear'], st: each(c => {
+    put(g2, { k, n: W.k[k].n, need: 1, un: steps.length, d: W.about.play, gives: ['Masterworked weapon', 'Higher tier gear'], st: each(c => {
       const i = steps.findIndex(s => c.obj.has(s[0]) && !c.obj.get(s[0]).done), n = c.clears(k).length;
       if (i < 0) return !c.open.has(k) && !n ? shut(c) : steps.some(s => c.obj.has(s[0]) || others(c, s[0])) || n >= all ? done({ p: all, q: all, u: 'activities' }) : todo({ t: 'Bungie isn’t showing this one’s progress' });
       const got = steps.slice(0, i).reduce((n, s) => n + s[2], 0) + c.obj.get(steps[i][0]).p; return (got ? part : todo)({ p: got, q: all, u: 'activities', t: `Reward ${i + 1} of ${steps.length} next`, steps: steps.map((s, j) => [`Reward ${j + 1}: ${s[2]} activities`, j < i]) });
@@ -166,10 +166,16 @@ function weekly({ W, G, names = {}, now = G.at }) {
   const g9 = group('raid', 'Other raids', 'No weekly challenge this week. A tick means that you’ve finished it since the reset.'), g10 = group('dungeon', 'Other dungeons', 'No weekly challenge this week. A tick means that you’ve finished it since the reset.');
   W.rot.raid.l.filter(k => !fr.includes(k)).forEach(k => put(g9, bigRow(k, false, 'raid0'))); W.rot.dungeon.l.filter(k => !fd.includes(k)).forEach(k => put(g10, bigRow(k, false, 'dungeon0')));
 
+  // ---- adding up. A goal is one weekly reward, so a line with a reward at every step counts once for each. Finished but not collected is done
+  groups.forEach(g => g.rows.forEach(r => { r.un = r.un || 1; r.st.forEach(s => { if (!s || s.s === 'off' || s.s === 'info') return; const full = s.s === 'done' || s.claim && r.k !== 'track' && (s.p == null || !s.q || s.p >= s.q);
+    s.g = full ? r.un : r.un === 1 ? 0 : s.u === 'encounters' ? Math.min(r.un - 1, s.p || 0) : (s.steps || []).filter(x => x[1]).length; s.f = full ? r.un : Math.max(s.g, Math.min(1, (s.p || 0) / (s.q || 1)) * r.un); }); }));
+  // which line an activity counts towards, so it's clear why one didn't move the total
+  const goal = {}; groups.forEach(g => g.rows.forEach(r => { if (r.need) goal[r.k] = r.n; })); const toward = x => goal[x.key] || goal[x.also] || (x.key === 'pantheon' && goal['pantheon:' + x.w?.[2]]) || '';
+
   // ---- everything finished this week
-  const log = chars.flatMap((c, i) => c.hist.map(x => ({ t: x.t, c: i, n: x.name, lv: x.lv && !x.name.includes(x.lv) ? x.lv : '', ok: x.ok, won: x.won, pvp: x.mode === 5 || [84, 19].includes(x.mode) || x.key === 'play:crucible' || x.key === 'trials' || x.key === 'iron', s: x.secs, k: x.k, d: x.d }))).sort((a, b) => b.t - a.t);
+  const log = chars.flatMap((c, i) => c.hist.map(x => ({ t: x.t, c: i, n: x.name, lv: x.lv && !x.name.includes(x.lv) ? x.lv : '', ok: x.ok, to: x.ok ? toward(x) : '', won: x.won, pvp: x.mode === 5 || [84, 19].includes(x.mode) || x.key === 'play:crucible' || x.key === 'trials' || x.key === 'iron', s: x.secs, k: x.k, d: x.d }))).sort((a, b) => b.t - a.t);
   const name = k => W.k[k].n;
-  return { at: G.at, reset: since, next, signed, miss: G.miss || [], why: G.why, chars: chars.map(c => ({ id: c.id, c: c.cls, light: c.light, n: c.hist.length, ok: c.hist.filter(x => x.ok).length, secs: c.hist.reduce((n, x) => n + x.secs, 0) })), groups: groups.filter(g => g.rows.length), log: log.slice(0, 300), more: Math.max(0, log.length - 300),
+  return { at: G.at, reset: since, next, signed, miss: G.miss || [], why: G.why, chars: chars.map(c => ({ id: c.id, c: c.cls, light: c.light, n: c.hist.length, ok: c.hist.filter(x => x.ok).length, to: c.hist.filter(x => x.ok && toward(x)).length, secs: c.hist.reduce((n, x) => n + x.secs, 0) })), groups: groups.filter(g => g.rows.length), log: log.slice(0, 300), more: Math.max(0, log.length - 300),
     ahead: { raid: turn('raid', 1).map(name), dungeon: turn('dungeon', 1).map(name), curse: curse(1) }, checked: W.checked };
 }
 module.exports = { gather, weekly, resetBefore, finish, sales };
