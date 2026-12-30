@@ -14,7 +14,11 @@ const file = n => path.join(app.getPath('userData'), n);
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 const canLock = () => { try { return safeStorage.isEncryptionAvailable(); } catch { return false; } };
 let prefs = {};
-const setPref = x => { Object.assign(prefs, x); fs.promises.writeFile(file('settings.json'), JSON.stringify(prefs)).catch(() => {}); };
+// Finished before anything else happens, and swapped in whole: the window's size is saved as the app closes, and a half-written file would lose every choice
+const setPref = x => {
+  Object.assign(prefs, x); const s = JSON.stringify(prefs);
+  try { fs.writeFileSync(file('settings.tmp'), s); fs.renameSync(file('settings.tmp'), file('settings.json')); } catch { try { fs.writeFileSync(file('settings.json'), s); } catch { /* the choice lasts until the app closes */ } }
+};
 
 // The app comes with a public key, which Bungie only gives an hour at a time. Your own key with its secret, if you've added one, stays signed in,
 // so it goes first. The secret is locked to this Windows account and never leaves this PC except to Bungie.
