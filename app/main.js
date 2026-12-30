@@ -75,10 +75,17 @@ let latest = { at: 0, full: 0, minted: 0, seen: 0 }, page = null, pageText = '',
 const changed = () => { changedAt = Date.now(); changedBy = bungie.clock(); };
 function show(S) { page = forPage(S, hashes); const t = JSON.stringify(page), same = t === pageText; pageText = t; if (!same) keepCache(); return !same; }
 // Last time's gear is kept on this PC, so the app opens with it on screen while it looks for changes
-let cacheT = 0;
+let cacheT = 0, saving = null, again = false, copyNo = 0;
 const cacheNow = () => { clearTimeout(cacheT); cacheT = 0; return JSON.stringify({ v: app.getVersion(), at: latest.seen, page, focus: latest.focus, shop, wk: { at: wk.at, v: wk.v } }); };
-function keepCache() { cacheT = cacheT || setTimeout(() => { const t = cacheNow(); fs.promises.writeFile(file('gear.tmp'), t).then(() => fs.promises.rename(file('gear.tmp'), file('gear.json'))).catch(() => {}); }, base ? 200 : 3000); }
-function dropCache() { clearTimeout(cacheT); cacheT = 0; for (const f of ['gear.json', 'gear.tmp']) try { fs.rmSync(file(f), { force: true }); } catch { /* nothing there */ } }
+// One write at a time: two at once share gear.tmp, and could leave half a file behind if the app closes at that moment
+function keepCache() {
+  if (saving) { again = true; return; }
+  cacheT = cacheT || setTimeout(() => {
+    const t = cacheNow(), n = copyNo; if (!page) return;
+    saving = fs.promises.writeFile(file('gear.tmp'), t).then(() => { if (n === copyNo) return fs.promises.rename(file('gear.tmp'), file('gear.json')); }).catch(() => {}).finally(() => { saving = null; if (n !== copyNo) for (const f of ['gear.json', 'gear.tmp']) try { fs.rmSync(file(f), { force: true }); } catch { /* gone */ } if (again) { again = false; keepCache(); } });
+  }, base ? 200 : 3000);
+}
+function dropCache() { copyNo++; again = false; clearTimeout(cacheT); cacheT = 0; for (const f of ['gear.json', 'gear.tmp']) try { fs.rmSync(file(f), { force: true }); } catch { /* nothing there */ } }
 function loadCache() { const c = readJson(file('gear.json')); if (c.v !== app.getVersion() || !c.page) return; page = c.page; pageText = JSON.stringify(page); latest.seen = c.at; latest.focus = c.focus; if (c.shop?.v) shop = c.shop; if (c.wk?.v) wk = c.wk; }
 
 const WHOLE = '102,200,201,204,205,206,300,304,305,310', LIGHT = '102,200,201,205,206';
@@ -333,7 +340,7 @@ function open() {
   });
   const w = win, up = () => { if (!w.isDestroyed() && !w.isVisible()) { if (prefs.max) w.maximize(); w.show(); } };
   w.once('ready-to-show', up); setTimeout(up, 3000);
-  w.on('close', () => { setPref({ bounds: w.getNormalBounds(), max: w.isMaximized() }); if (cacheT) try { fs.writeFileSync(file('gear.json'), cacheNow()); } catch { /* read again next time */ } });
+  w.on('close', () => { setPref({ bounds: w.getNormalBounds(), max: w.isMaximized() }); if (page && (cacheT || saving)) try { fs.writeFileSync(file('gear.json'), cacheNow()); } catch { /* read again next time */ } });
   w.on('focus', () => look(true)); w.on('restore', () => look(true));
   // Web links open in the normal browser. The window itself only ever shows the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });

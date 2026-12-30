@@ -61,6 +61,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (what, f,
   down = true; await p.waitForSelector('#acct .dot.off'); await sleep(2500); down = false; await p.waitForSelector('#acct .dot.on'); refuse = true; await p.waitForSelector('#acct .dot.end'); refuse = false; life = 3600;
   await go('signin'); await p.click('[data-pc=dropkeys]'); await p.waitForSelector('.stay :text("Set it up")'); u = await signIn('.acts [data-pc=in]'); assert.equal(u.get('client_id'), '77'); await p.waitForSelector('#acct .dot.on');
   // or, without a key, the app can open Bungie's page by itself as it starts
-  await p.click('[data-pcauto]'); await sleep(300); access = 'gone'; await p.waitForSelector('#acct .dot.end'); await e.close(); fs.rmSync(path.join(dir, 'test-authorize.txt'), { force: true }); await open(); await until('Bungie’s page', () => fs.existsSync(path.join(dir, 'test-authorize.txt'))); await e.close();
+  await p.click('[data-pcauto]'); await sleep(300); access = 'gone'; await p.waitForSelector('#acct .dot.end'); await e.close(); fs.rmSync(path.join(dir, 'test-authorize.txt'), { force: true }); { const kept = JSON.parse(fs.readFileSync(path.join(dir, 'gear.json'), 'utf8')), set = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8')); assert(kept.page?.items.length && set.auto === true, 'your gear and your choice are kept when the app closes'); }
+  await open(); await until('Bungie’s page', () => fs.existsSync(path.join(dir, 'test-authorize.txt'))); await e.close();
   srv.close(); console.log('page errors', errs); assert.deepEqual(errs, []); console.log('STAY TEST PASSED');
 })().catch(x => { console.error('FAILED', x); process.exit(1); });
