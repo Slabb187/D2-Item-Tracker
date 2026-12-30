@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci && (cd app && npm ci) && mkdir -p shots
       - name: Test equipping against the game's rules
-        run: node test/equip.js
+        run: node test/equip.js && node test/week.js
       - name: Test the app against a stand-in for Bungie
         run: node test/run.js
       - name: Test staying signed in, quick changes and opening offline

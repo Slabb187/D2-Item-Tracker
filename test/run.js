@@ -10,7 +10,7 @@ const item = (h, s, state = 0, r) => kit.mk(h, 'vault', { sockets: (H.i[h] & 7) 
 const xgun = W.find(w => w.x), TODAY = J('today'), ex = X.find(x => x.c === 'Titan'), setp = SETS[0].p[0];
 const vault = [item(gun.h, best, 1), item(gun.h, other), item(gun.h, other, 8, best), item(ex.h, []), item(setp.h, []), { id: '999', h: '999', loc: 'vault', sockets: [] }];
 const G = world(H, { chars: kit.chars, items: [...vault, item(W.find(w => w.x).h, [])] });
-let mode = 'ok', posts = [];
+const WK = require('./weekworld')(J('weekly'), H); let mode = 'ok', posts = [];
 const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
   const out = (c, o) => { r.writeHead(c, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
   assert.equal(q.headers['x-api-key'], 'a'.repeat(32)); assert(!q.headers.origin);
@@ -19,13 +19,16 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   // Xûr's stock is public; what the other vendors sell comes with the sign-in, with rolls
   const sell = (h, x = {}) => ({ itemHash: +h, saleStatus: 0, costs: [{ itemHash: 3467984096, quantity: 1 }], ...x }), V = l => ({ vendors: { data: Object.fromEntries(l.map(([h]) => [h, { vendorHash: +h, nextRefreshDate: new Date(Date.now() + 2 * 864e5).toISOString(), enabled: true }])) }, sales: { data: Object.fromEntries(l.map(([h, s]) => [h, { saleItems: s }])) } });
   if (q.url.startsWith('/Platform/Destiny2/Vendors/')) { assert(!q.headers.authorization); return out(200, { ErrorCode: 1, Response: V([['2190858386', { 16: sell(ex.h), 20: sell(xgun.h), 144: sell(1) }]]) }); }
+  if (q.url === '/Platform/Destiny2/Milestones/') { assert(!q.headers.authorization); return out(200, { ErrorCode: 1, Response: WK.milestones }); }
   assert.equal(q.headers.authorization, 'Bearer SECRETTOKEN');
+  { const m = q.url.match(/^\/Platform\/Destiny2\/3\/Account\/2\/Character\/(c\d)\/Stats\/Activities\/\?mode=0&count=250&page=(\d)$/); if (m) return out(200, { ErrorCode: 1, Response: WK.history(m[1], +m[2]) }); }
   if (/\/Character\/c\d\/Vendors\//.test(q.url)) { const r = V([['672118013', { 1: sell(gun.h), 2: sell(gun.h), 3: sell(gun.h, { saleStatus: 8192 }) }], ['3751514131', { 5: sell(gun.h) }]]), so = l => ({ sockets: l.map(p => ({ plugHash: +p, isEnabled: true })) });
-    r.itemComponents = { 672118013: { sockets: { data: { 1: so(other), 2: so(best), 3: so(best) } } }, 3751514131: { sockets: { data: { 5: so(other) } }, reusablePlugs: { data: { 5: { plugs: { 3: [{ plugItemHash: +best[3] }] } } } } } }; return out(200, { ErrorCode: 1, Response: r }); }
+    r.itemComponents = { 672118013: { sockets: { data: { 1: so(other), 2: so(best), 3: so(best) } } }, 3751514131: { sockets: { data: { 5: so(other) } }, reusablePlugs: { data: { 5: { plugs: { 3: [{ plugItemHash: +best[3] }] } } } } } }; return out(200, { ErrorCode: 1, Response: WK.addTo(q.url.match(/Character\/(c\d)/)[1], r) }); }
   if (q.url.includes('GetMemberships')) return out(200, { ErrorCode: 1, Response: { primaryMembershipId: '2', destinyMemberships: [{ membershipId: '1', membershipType: 1 }, { membershipId: '2', membershipType: 3, bungieGlobalDisplayName: '<b>Tester</b>' }] } });
   if (q.method === 'POST') { const [ErrorCode, Response, ThrottleSeconds = 0] = G.act(q.url.replace('/Platform', ''), JSON.parse(b)); return out(ErrorCode === 1 ? 200 : 500, { ErrorCode, Response, ThrottleSeconds, Message: 'code ' + ErrorCode }); }
   assert(q.url.startsWith('/Platform/Destiny2/3/Profile/2/'));
-  out(200, { ErrorCode: 1, Response: { ...G.profile(), characterActivities: { data: { c0: { availableActivities: [{ activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Dual Destiny'), isFocusedActivity: true }, { activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Relic') }] } } } } });
+  const now1 = /[=,]202,/.test(q.url) ? WK.into(G.profile()) : G.profile(), acts = /[=,]202,/.test(q.url) ? now1.characterActivities.data : {};
+  out(200, { ErrorCode: 1, Response: { ...now1, characterActivities: { data: { ...acts, c0: { availableActivities: [...(acts.c0?.availableActivities || []), { activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Dual Destiny'), isFocusedActivity: true }, { activityHash: +Object.keys(TODAY.a).find(h => TODAY.a[h] === 'Relic') }] } } } } });
 }); });
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -42,7 +45,10 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
     await p.fill('[name=apiKey]', 'nope'); await p.fill('[name=clientId]', '123'); await p.click('#pckeys .go'); await p.waitForSelector('.pcerr');
     await p.fill('[name=apiKey]', 'a'.repeat(32)); await p.click('#pckeys .go');
   }
-  await p.waitForSelector('[data-pc=in]'); await shot('signin'); await p.click('[data-pc=skip]'); await p.waitForSelector('.hb a'); await p.waitForTimeout(500); await shot('home-out'); assert.equal(await p.$$eval('.hb a', l => l.length), 7); assert((await text()).includes('sign in to see it')); assert(!/undefined|NaN|\[object/.test(await text())); await p.click('#acct'); await p.waitForSelector('[data-pc=in]');
+  await p.waitForSelector('[data-pc=in]'); await shot('signin'); await p.click('[data-pc=skip]'); await p.waitForSelector('.hb a'); await p.waitForTimeout(500); await shot('home-out'); assert.equal(await p.$$eval('.hb a', l => l.length), 8); assert((await text()).includes('sign in to see it')); assert(!/undefined|NaN|\[object/.test(await text()));
+  // the week, before signing in: what's on, with nothing claimed about anyone
+  await p.click('.hb a[href="#weekly"]'); await p.waitForSelector('.wg'); await shot('weekly-out'); { const t = await text(); assert(/Sign in to see what each/.test(t) && t.includes('Next week') && !/undefined|NaN|\[object|To do|All done/.test(t), t.slice(0, 300)); assert(!await p.$('.wch')); }
+  await p.click('#acct'); await p.waitForSelector('[data-pc=in]');
   await link('d2mainframe://signin/?code=good&state=forged'); await p.waitForSelector('text=didn’t start from this app'); assert.equal(posts.length, 0);
   let s = await start(); assert.equal(s.get('response_type'), 'code'); assert(!s.has('scope')); await shot('waiting');
   await link(`d2mainframe://signin?code=bad&state=${s.get('state')}`); await p.waitForSelector('text=Bungie refused the sign-in');
@@ -62,6 +68,15 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
   assert(!/undefined|NaN|\[object/.test(home)); assert.equal(await p.$$eval('.vc', l => l.length), 1); const card = await p.textContent('.vc'); assert(/Banshee-44/.test(card) && /1 more gun/.test(card) && /1 Exotic Cipher/.test(card), card); assert(card.indexOf('(100)') > 0 && card.indexOf('(100)') < card.indexOf('more gun'), 'best roll first'); assert(home.includes('Dual Destiny') && !home.includes('Relic'));
   if (here) assert(home.includes(ex.n) && home.includes(xgun.n) && /You have one/.test(home) && /His best gun roll/.test(home)); else assert(/He’s away/.test(home));
   await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(100); await shot('home-low'); await p.click('.hb a[href="#builds"]'); await p.waitForSelector('[data-act=newb]'); await p.click('#hm'); await p.waitForSelector('.hb');
+  // the week: every character's answer for everything, from what Bungie sent
+  { await p.waitForSelector('#wkhome .wch'); assert.match(await p.textContent('#wkhome .wch'), /\d+ of \d+ weekly rewards done/); await p.click('#wkhome .wch'); await p.waitForSelector('.wch[aria-pressed=true]'); await p.click('.wch[aria-pressed=true]'); await p.waitForSelector('.wg .wh'); await shot('weekly');
+  const WD = J('weekly'), wkRow = n => p.locator('.wr', { has: p.locator(`.n:text-is(${JSON.stringify(n)})`) }), wkSt = async n => wkRow(n).locator(':scope > .wc').evaluateAll(l => l.map(x => x.className.replace('wc ', ''))), rA = WD.k[WK.raidA].n, rB = WD.k[WK.raidB].n;
+  assert(!/undefined|NaN|\[object/.test(await text())); assert.equal(await p.$$eval('.wch', l => l.length), 3); assert.deepEqual(await wkSt(rA), ['todo', 'todo', 'done']); assert.equal((await wkSt(rB))[2], 'part'); assert.match(await p.textContent('#wkclaim'), /Weekly reward track.*2 rewards/s);
+  await wkRow(rB).locator('.wn').click(); { const t = await wkRow(rB).locator('.we tbody tr').allTextContents(); assert.equal(t.length, WD.k[WK.raidB].e.length); t.forEach((x, i) => assert(WD.k[WK.raidB].e[i].every(s => x.includes(s)))); assert.equal(await wkRow(rB).locator('.we tbody td:nth-child(4) svg').count(), 2); }
+  for (const b of await p.$$eval('.wg[open] .wn[aria-expanded=false]', l => l.map(x => x.dataset.v))) await p.click(`.wn[data-v="${b}"]`); assert(!/undefined|NaN|\[object/.test(await text()), 'with every line open'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await shot('weekly-open');
+  const lines = () => p.$$eval('.wg[open] .wr', l => l.length), all = await lines(); await p.click('[data-pc=wkf][data-v=left]'); assert.equal(await wkRow('Fireteam Ops').count(), 1); assert(await lines() < all); await p.click('.wch >> nth=2'); assert.equal(await wkRow(rA).count(), 0, 'done by this one'); assert.equal(await wkRow(rB).count(), 1); await p.click('[data-pc=wkf][data-v=done]'); assert.equal(await wkRow(rA).count(), 1); assert.equal(await wkRow(rB).count(), 0); await p.click('.wch >> nth=2'); await p.click('[data-pc=wkf][data-v=""]'); assert.equal(await lines(), all);
+  await p.fill('#wknew', 'Finish <b>my</b> title'); await p.press('#wknew', 'Enter'); await p.check('#wkown li:last-child input'); await p.click('[data-pc=wknow]'); await p.waitForTimeout(500); assert(await p.isChecked('#wkown li:last-child input'), 'ticks stay'); assert.equal(await p.textContent('#wkown li:last-child span'), 'Finish <b>my</b> title'); await p.click('#wkown li:first-child [data-pc=wkdel]'); assert.equal(await p.$$eval('#wkown li', l => l.length), 4);
+  await p.click('#wkown'); await p.click('.wg[data-wk=raid] summary'); await p.waitForSelector('.wg[data-wk=raid] .wr >> visible=true'); await p.click('#hm'); await p.waitForSelector('.hb'); await p.click('.hb a[href="#weekly"]'); await p.waitForSelector('.wg[data-wk=raid][open]'); assert.match(await p.textContent('.wlog'), /Trials|Midtown|Nightfall/); await p.click('#hm'); await p.waitForSelector('.hb'); }
   // Equip a starter build with everything it wants spread around the account
   const pre = J('presets').findIndex(x => x.c === 'Titan' && x.set && x.sc === 4), B = J('presets')[pre], cls = 'c0', eg = [];
   const put = (h, loc, o) => { const i = kit.mk(String(h), loc, o); G.items.set(i.id, i); eg.push(i); return i; };

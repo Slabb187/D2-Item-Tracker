@@ -28,16 +28,17 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
  let down=0;addEventListener('pointerdown',()=>down=Date.now(),true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>down=0),true));
  const up1=async()=>{while(down&&Date.now()-down<3000)await new Promise(r=>setTimeout(r,30))};
  let shownAs='';
- async function set(s){if(!s)return;const{inventory,error,quiet,ended,tick,today,old,all,chars:chars1,started,saved,hello,...rest}=s;st=rest;if(error)err=error;else if(all||st.busy||st.waiting)err='';let ch=false;
+ async function set(s){if(!s)return;const{inventory,error,quiet,ended,tick,today,week,old,all,chars:chars1,started,saved,hello,...rest}=s;st=rest;if(error)err=error;else if(all||st.busy||st.waiting)err='';let ch=false;
   if(inventory){INV=inventory;await up;try{ch=await take(inventory,!all)}catch{if(all)err='Your gear arrived but couldn’t be read. Try again.'}}
   mvTo=new Map((st.jobs||[]).flatMap(j=>j.to||[]).map(([id,to,eq])=>[id,{to,eq}]));
   if(ended){msg='';err='Your Bungie sign-in ran out. Your gear is still here to look at. Sign in again to see changes and move things.';toast('Bungie sign-in ran out')}
   if(hello)toast('Signing you in on Bungie’s page');
   if(E?.sent&&showing())draw();jobs();recop();head();live1();if(!INV&&document.querySelector('#over:not([hidden]) .box'))does.shut();if(!ready)return;
   const p=cur(),still=async f=>{await up1();const y=scrollY;f();scrollTo(0,y)};
+  if(week){await up1();WK.take(week);return}WK.signed();
   if(today){TD=today;tdAt=Date.now();tdIn=st.signedIn;if(p==='home')await still(redraw);return}
   // these two pages draw themselves from the live picture, so they follow every move
-  if(/^(characters|gear)$/.test(p)){const now=[invN(),st.signedIn,err,[...mvTo].join()].join('|');if((now!==shownAs||chars1)&&!document.querySelector('#main select:open')){shownAs=now;await still(p==='gear'?GEAR.live:chars)}return}
+  if(p==='weekly')return;if(/^(characters|gear)$/.test(p)){const now=[invN(),st.signedIn,err,[...mvTo].join()].join('|');if((now!==shownAs||chars1)&&!document.querySelector('#main select:open')){shownAs=now;await still(p==='gear'?GEAR.live:chars)}return}
   if(p==='signin'){if(!tick&&!quiet)await still(page);return}
   if(ch&&/^(farm|builds|weapons|home|build-.+)$/.test(p)&&!document.activeElement?.matches('input,textarea,select'))await still(redraw)}
  let mvTo=new Map,inN=0,inL=null;const invN=()=>{if(inL!==INV){inL=INV;inN++}return inN};
@@ -315,10 +316,10 @@ const PC=(()=>{const H=self.pcHost;let st={},msg='',err='',hash=null,edit=false;
   return`<h3>Featured this week</h3>${w?`<p class="fl">${w.a.map(btn).join('')}</p>${w.note?`<p>${esc(w.note)}</p>`:''}`:''}${live.length?`<h4>In the Portal now</h4><p class="fl">${live.slice(0,14).map(btn).join('')}</p>`:''}${!w&&!live.length?'<p>Nothing listed for this week yet.</p>':''}<p class="help">Pick one to see loadouts for it.${w?` ${w.sure?'Weekly list from':'Weekly list worked out from the usual order by'} ${D.week.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' and ')}.`:''}</p>`}
  function youHtml(){if(!INV?.chars.length)return'';const l=INV.chars.map(c=>[c,INV.items.filter(i=>i.post&&i.loc===c.id).length]).filter(x=>x[1]),u=hash?unsaved().length:0;if(!l.length&&!u)return'';
   return`<div class="pan way"><h3>Waiting for you</h3>${l.map(([c,n])=>`<p>${n} piece${n>1?'s':''} of gear at the Postmaster on your ${esc(chName(c))}.</p>`).join('')}${u?`<p>${u} in-game loadout${u>1?'s aren’t':' isn’t'} in your builds yet.</p>`:''}<div class="acts">${l.length?`<button data-pc="topost" data-v="${l[0][0].id}">Collect them</button>`:''}${u?'<button data-pc="tolo">See loadouts</button>':''}</div></div>`}
- const PAGES=[['gear','My gear','What to keep or dismantle','Gjallarhorn'],['characters','Characters','See and change your gear','Celestial Nighthawk'],['builds','Builds','Starter builds and your own','Synthoceps'],['weapons','Weapons','Every gun and its best rolls','Ace of Spades'],['armour','Armour','Exotics and set bonuses','Heart of Inmost Light'],['activity','Activities','Loadouts for raids and more','Vex Mythoclast'],['farm','Farm','What to go after next','Sunshot']],artN=n=>art((D.weapons.find(w=>w.n===n)||D.exotics.find(x=>x.n===n))?.h);
+ const PAGES=[['gear','My gear','What to keep or dismantle','Gjallarhorn'],['characters','Characters','See and change your gear','Celestial Nighthawk'],['builds','Builds','Starter builds and your own','Synthoceps'],['weekly','Weekly','What’s left to do this week','Whisper of the Worm'],['weapons','Weapons','Every gun and its best rolls','Ace of Spades'],['armour','Armour','Exotics and set bonuses','Heart of Inmost Light'],['activity','Activities','Loadouts for raids and more','Vex Mythoclast'],['farm','Farm','What to go after next','Sunshot']],artN=n=>art((D.weapons.find(w=>w.n===n)||D.exotics.find(x=>x.n===n))?.h);
  function home(){const wk=nextAt(2),dy=nextAt(null),svg=h=>document.querySelector(`#tabs a[href="#${h}"] svg`)?.outerHTML||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg>';
   document.querySelector('#main').innerHTML=`<h2>This week in Destiny</h2><p>Weekly reset is ${when(wk)}, ${left1(wk)}. Daily reset is ${left1(dy)}.</p><div class="hb">${PAGES.map(([h,n,t,a])=>`<a href="#${h}" data-page="${h}">${artN(a)}${svg(h)}<span><b>${n}</b><span class="meta">${t}</span></span></a>`).join('')}</div>
-  ${youHtml()}<div class="h2c"><section class="pan xu">${xurHtml()}</section><section class="pan ft">${featHtml()}</section></div><section class="b">${vendHtml()}</section>`;if(stale())loadToday()}
+  <section class="pan" id="wkhome" hidden></section>${youHtml()}<div class="h2c"><section class="pan xu">${xurHtml()}</section><section class="pan ft">${featHtml()}</section></div><section class="b">${vendHtml()}</section>`;WK.onHome();if(stale())loadToday()}
 
  // ---- live updates: say what dropped, and whether to keep it
  let known=null,fresh=[];

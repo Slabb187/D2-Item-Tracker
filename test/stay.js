@@ -13,7 +13,9 @@ const srv = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d);
     if (!mine && !built || refuse || (f.grant_type === 'refresh_token' ? !mine || f.refresh_token !== refresh : f.code !== 'good')) return out(400, { error: 'invalid_grant', error_description: 'AuthorizationCodeInvalid' });
     access = 'ACCESS' + ++made; refresh = mine ? 'REFRESH' + made : null; return out(200, { access_token: access, expires_in: life, ...(mine && { refresh_token: refresh, refresh_expires_in: 7776000 }) }); }
   if (q.url.startsWith('/Platform/Destiny2/Vendors/')) return out(200, { ErrorCode: 1, Response: {} });
+  if (q.url === '/Platform/Destiny2/Milestones/') return out(200, { ErrorCode: 1, Response: {} });
   if (q.headers.authorization !== 'Bearer ' + access) return out(401, {});
+  if (q.url.includes('/Stats/')) return out(200, { ErrorCode: 1, Response: {} });
   if (q.url.includes('/Vendors/')) return out(200, { ErrorCode: 1, Response: {} });
   if (q.url.includes('GetMemberships')) return out(200, { ErrorCode: 1, Response: { primaryMembershipId: '2', destinyMemberships: [{ membershipId: '2', membershipType: 3, bungieGlobalDisplayName: 'Tester' }] } });
   if (q.method === 'POST') { const [ErrorCode, Response, ThrottleSeconds = 0] = G.act(q.url.replace('/Platform', ''), JSON.parse(b)); reads.push('post'); return out(ErrorCode === 1 ? 200 : 500, { ErrorCode, Response, ThrottleSeconds, Message: 'code ' + ErrorCode }); }

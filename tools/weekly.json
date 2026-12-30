@@ -1,0 +1,47 @@
+{
+ "checked":"2026-12-30",
+ "raids":{
+  "Last Wish":{"e":[["Kalli","The Summoning Ritual","Cleanse all nine plates and kill every Knight and Ogre before damaging Kalli."],["Shuro Chi","Which Witch","Nobody is hit by Shuro Chi’s Arc Blast."],["Morgeth","Forever Fight","Leave the smaller Ogres alive."],["Vault","Keep Out","No Might of Riven Knight reaches the middle room."],["Riven","Strength of Memory","Never shoot the same eye twice."]]},
+  "Garden of Salvation":{"e":[["Evade the Consecrated Mind","Leftovers","Leave the Cyclopes in the first two rooms alive."],["Summon the Consecrated Mind","A Link to the Chain","Everyone makes the link at the same moment."],["Consecrated Mind","To the Top","Only bank motes ten at a time."],["Sanctified Mind","Zero to One Hundred","Fill each bank with 30 motes within ten seconds of the first deposit."]]},
+  "Deep Stone Crypt":{"e":[["Crypt Security","Red Rover","Everyone takes a turn as Operator and shoots two of the lower panels."],["Atraks-1","Copies of Copies","Never send a Replication into an airlock."],["Descent","Of All Trades","Everyone plays Operator, Scanner and Suppressor at least once."],["Taniks","The Core Four","Bank all four cores before each damage phase."]]},
+  "Vault of Glass":{"e":[["Confluxes","Wait for It…","Only kill Wyverns while they are sacrificing themselves at a conflux."],["Oracles","The Only Oracle for You","Nobody destroys the same Oracle twice."],["Templar","Out of Its Way","Never let the Templar teleport."],["Gatekeeper","Strangers in Time","Kill the Wyvern and the Praetorian at the same moment."],["Atheon","Ensemble’s Refrain","Each teleported player destroys one Oracle per set."]]},
+  "Vow of the Disciple":{"e":[["Acquisition","Swift Destruction","Kill every Champion in a round within a few seconds of each other."],["The Caretaker","Base Information","Each runner takes one symbol per trip."],["Exhibition","Defenses Down","Nobody kills more than one Taken Knight."],["Rhulk","Looping Catalyst","Don’t lose Leeching Force before damage starts."]]},
+  "King's Fall":{"e":[["Basilica","The Grass Is Always Greener","Nobody takes the same buff twice in a row."],["Warpriest","Devious Thievery","Take the aura within five seconds of the last player claiming it."],["Golgoroth","Gaze Amaze","Take the gaze while standing in a pool of Unclaimed Light."],["Daughters of Oryx","Under Construction","Nobody stands on the same plate twice."],["Oryx","Hands Off","Nobody kills the same Ogre or Knight twice."]]},
+  "Root of Nightmares":{"e":[["Cataclysm","Illuminated Torment","Only players holding Field of Light kill the Tormentors."],["Scission","Crossfire","Nobody shoots the launchers on their own side."],["Macrocosm","Cosmic Equilibrium","Send Dark planets left and Light planets right."],["Nezarec","All Hands","Everyone connects one Light node and one Dark node before each damage phase."]]},
+  "Crota's End":{"e":[["The Abyss","Conservation of Energy","Only enlighten one lamp each time the Chalice has been preserved."],["The Bridge","Precarious Balance","Cross only when nobody is standing on a plate."],["Ir Yût","Equal Vessels","Pass the Chalice round in the same order every time."],["Crota","All for One","Break Crota’s shield in one go."]]},
+  "Salvation's Edge":{"e":[["Substratum","Scenic Route","Only kill the Overload Champion in the fourth room."],["Dissipation","At Capacity","Bank resonance three stacks at a time."],["Repository","Balanced Diet","Nobody takes the same shape twice in a row."],["Verity","Varied Geometry","Nobody uses the same 3D shape twice in a row."],["The Witness","Coordinated Efforts","Destroy each set of glyphs within five seconds."]]},
+  "The Desert Perpetual":{"e":[],"d":"Epoptes, Iatros and Agraios can be done in any order, then Koregos."},
+  "The Desert Perpetual (Epic)":{"e":[]}
+ },
+ "rot":{
+  "raid":{"at":"2026-12-29","i":[2,6],"l":["Last Wish","Garden of Salvation","Deep Stone Crypt","Vault of Glass","Vow of the Disciple","King's Fall","Root of Nightmares","Crota's End","Salvation's Edge"]},
+  "dungeon":{"at":"2026-12-29","i":[3,9],"l":["The Shattered Throne","Pit of Heresy","Prophecy","Grasp of Avarice","Duality","Spire of the Watcher","Ghosts of the Deep","Warlord's Ruin","Vesper's Host","Sundered Doctrine"]},
+  "curse":{"at":"2026-12-29","i":[2],"l":[["Ouroborea","Aphelion’s Rest, The Strand","Strong"],["Forfeit Shrine","Gardens of Esila, The Strand","Weak"],["Shattered Ruins","Spine of Keres, Divalian Mists","Medium"],["Keep of Honed Edges","Harbinger’s Seclude, Rheasilvia","Strong"],["Agonarch Abyss","Bay of Drowned Wishes, Divalian Mists","Weak"],["Cimmerian Garrison","Chamber of Starlight, Rheasilvia","Medium"]]}
+ },
+ "vendors":{"3347378076":"The Tower","3603221665":"The Tower","1841717884":"The Dreaming City","1616085565":"The Moon","3411552308":"The Moon","765357505":"The Tower Hangar, while Trials is on","3431983428":"Xûr’s Treasure Hoard, Eternity","2531198101":"Europa","1021220385":"Neomuna"},
+ "about":{
+  "raid": "A featured raid has one weekly challenge on each character, and it can be farmed for loot all week. Standard drops Deepsight weapons or Tier 5 armour, and Master adds Adept weapons from the encounter challenges.",
+  "raid0": "Not featured this week. Loot still drops, but its hidden chests and the Deepsight weapon you can buy at the end are once a week for each character.",
+  "raidA": "Has a weekly reward for each encounter all the time, not only when it’s featured.",
+  "dungeon": "A featured dungeon has one weekly challenge on each character. Standard drops Tier 5 gear this week instead of Tier 3, and Master drops Tier 5 every week.",
+  "dungeon0": "Not featured this week, so there’s no weekly challenge. Loot still drops.",
+  "dungeonA": "Has a weekly reward for each encounter all the time, not only when it’s featured.",
+  "play": "Nine activities a week, in three steps of three. The first step gives a masterworked weapon with an extra Origin Trait and a large Power boost. The next two give gear with a large Power boost.",
+  "alert": "Finish it with a grade of B or better for a masterworked Tier 5 weapon with an extra Origin Trait and a very large Power boost.",
+  "pantheon": "Each version has one bonus drop a week.",
+  "kepler": "Two missions a week, on Fabled or Mythic difficulty.",
+  "fire": "Has a challenge on Brave and on Legendary.",
+  "cyst": "Cleanse one Cyst in the Pale Heart.",
+  "nightfall": "The strike changes every week. Harder versions have better odds of the Nightfall weapon and exotics.",
+  "empire": "One Empire Hunt has harder versions each week.",
+  "nightmare": "Some Nightmare Hunts have harder versions each week.",
+  "throne": "One campaign mission has harder versions each week.",
+  "neomuna": "One campaign mission has harder versions each week.",
+  "dares": "The Expert version is the harder one. Starhorse has weekly bounties for both.",
+  "exo": "One of Europa’s Exo challenge simulations is open each week.",
+  "asc": "Drink a Tincture of Queensfoil, sold by Petra Venj, to see the portal here. The chest at the end gives a Dreaming City weapon.",
+  "track": "Weekly Rank Progress from challenges and Ops moves you along this track. It starts again at the reset.",
+  "clan": "Anyone in your clan can finish these, and then everyone can collect the reward.",
+  "clanxp": "How much clan XP this character has added this week, out of the most it can."
+ }
+}

@@ -13,8 +13,8 @@ def patch(t,old,new):
     if t.count(old)!=1:raise SystemExit(f'The web app changed: expected exactly one of {old!r}, found {t.count(old)}')
     return t.replace(old,new)
 js=rd('app.js')
-js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars(),home:()=>PC.home()}[h]||weapons)()')
-js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters|home)$/.test(h);p.innerHTML')
+js=patch(js,'farm,activity}[h]||weapons)()','farm,activity,signin:()=>PC.page(),characters:()=>PC.chars(),home:()=>PC.home(),weekly:()=>WK.page()}[h]||weapons)()')
+js=patch(js,'gear|about|editor|activity)$/.test(h);p.innerHTML','gear|about|editor|activity|signin|characters|weekly|home)$/.test(h);p.innerHTML')
 js=patch(js,'<button data-act="copyb">Copy as text</button>','${PC.eq(\'e\',0)}${items[b.id]?`<button data-pc="bpage" data-v="s${esc(b.id)}">See its page</button>`:\'\'}<button data-act="copyb">Copy as text</button>')
 js=patch(js,"'activities','week']","'activities','week','gunmods','artifacts']")
 js=patch(js,"location.hash.slice(1)||'weapons'","location.hash.slice(1)||'home'")
@@ -42,7 +42,7 @@ js=js[:i]+'seg=`<div class="cbar"><h2>My gear</h2>${GEAR.tabs()}</div>`;'+js[j:]
 js=patch(js,"<h2>${v==='own'?'What I own':'DIM wish list'}</h2>${seg}${v==='own'?ownView():wishView()}","${seg}${wishView()}")
 js=patch(js,'<h2>My gear</h2>${seg}','${seg}')
 js=patch(js,"return{s:p[b][0],q:b,sel:p[b][1]}}","return{s:p[b][0],q:b,sel:p[b][1],p}}")
-js=patch(js,'gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b})','gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b,g:S.g,bq:S.bq,be:S.be})')
+js=patch(js,'gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b})','gv:S.gv,wv:S.wv,w:S.w,ar:S.ar,bc:S.bc,b:S.b,g:S.g,bq:S.bq,be:S.be,wk:S.wk})')
 # searching the weapons: the words of each gun are put together once, not on every key
 js=patch(js,"(w.n+' '+w.t+' '+w.f+' '+(w.src||'')).toLowerCase().includes(t)||w.p.some(c=>c.some(i=>P(i).n.toLowerCase()===t))",'PC.wtext(w).includes(t)||PC.wperk(w,t)')
 # each piece of artwork is its own small file, so only what's on screen is loaded and kept in memory
@@ -65,19 +65,19 @@ js=js[:js.index(a)]+'const builds=()=>BP.list();'+js[js.index(b):]
 js=patch(js,"if(h.startsWith('gun-'))weapon(h.slice(4));else if","if(h.startsWith('gun-'))weapon(h.slice(4));else if(h.startsWith('build-'))BP.page(decodeURIComponent(h.slice(6)));else if")
 js=patch(js,r"/^(editor|activity|act-\d+)$/.test(h)?'builds'",r"/^(editor|activity|act-\d+|build-.+)$/.test(h)?'builds'")
 js=patch(js,'!/^(gun-|editor|act)/.test(h)','!/^(gun-|editor|act|build-)/.test(h)')
-js=patch(js,'editor|activity|signin|characters|home)$/.test(h);p.innerHTML','editor|activity|signin|characters|home|builds|build-.+)$/.test(h);p.innerHTML')
+js=patch(js,'editor|activity|signin|characters|weekly|home)$/.test(h);p.innerHTML','editor|activity|signin|characters|weekly|home|builds|build-.+)$/.test(h);p.innerHTML')
 js=patch(js,"/^(editor|activity)$/.test(was)?'builds'","/^(editor|activity|build-.+)$/.test(was)?'builds'")
 js=patch(js,'<section class="b"><label>Notes and how to play it','${BP.edArt(b)}<section class="b"><label>Notes and how to play it')
 js=patch(js,'<h3>${c}: ${esc(p.n)}</h3>','<h3><a href="#build-a${i}-${c}">${c}: ${esc(p.n)}</a></h3>')
 js=patch(js,'data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>','data-pc="bpage" data-v="a${i}-${c}">See the full build</button><button data-act="nextact" data-i="${i}" data-c="${c}">Try another</button>')
 i=0 if js.startswith('{\n') else js.index('\n{\n')+1
-js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js','gear.js'))+js[i+2:]
+js=js[:i+2]+''.join(open(os.path.join(here,'app','ui',f),encoding='utf-8').read() for f in('pc.js','builds.js','gear.js','week.js'))+js[i+2:]
 wr('app.js',js)
 h=rd('index.html')
 h=patch(h,'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pc.css">')
 h=patch(h,'<a id="abt" href="#about">About</a>','<a id="abt" href="#about">About</a><a id="acct" href="#signin">Sign in</a><span id="ver" title="The version of the app you’re on"></span>')
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
-h=patch(h,'<a href="#gear">','<a href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-8 8-8s8 3 8 8"/></svg>Characters</a>\n<a href="#gear">')
+h=patch(h,'<a href="#gear">','<a href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-8 8-8s8 3 8 8"/></svg>Characters</a>\n<a href="#weekly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8.500 15l2.500 2.500 4.500-4.500"/></svg>Weekly</a>\n<a href="#gear">')
 h=patch(h,'Back</button>','Back</button><a id="hm" href="#home" aria-label="Home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9"/></svg><span>Home</span></a>')
 h=patch(h,'<h1>Roll library</h1>','<h1>D2 Mainframe</h1>')
 h=patch(h,'<title>Destiny 2 roll library</title>','<title>D2 Mainframe</title>')
@@ -236,6 +236,13 @@ LOOK={k:real[n] for k,v in I.items() if k not in IT and v.get('itemType') in(0,2
 # the best mod for each gun, and which mods each gun takes
 sp=importlib.util.spec_from_file_location('gun_mods',os.path.join(here,'tools','gun_mods.py'));gm=importlib.util.module_from_spec(sp);sp.loader.exec_module(gm)
 GM,GH=gm.make(I,DEF,J,px);wr('gunmods.json',json.dumps(GM,ensure_ascii=False,separators=(',',':')))
+# the Weekly page: what can be done each week, with a small picture for the raids, dungeons and missions
+sp=importlib.util.spec_from_file_location('weekly',os.path.join(here,'tools','weekly.py'));wm=importlib.util.module_from_spec(sp);sp.loader.exec_module(wm)
+os.makedirs(os.path.join(out,'wk'))
+def shot(k,u):
+    im=Image.open(io.BytesIO(keep(BN+u))).convert('RGB');w,h1=im.size;h2=min(h1,w*9//16);im.crop((0,(h1-h2)//2,w,(h1+h2)//2)).resize((224,126),Image.LANCZOS).save(os.path.join(out,'wk',k+'.webp'),quality=80,method=6);return k
+WKL=wm.make(I,DEF,J,px,here,shot);wr('weekly.json',json.dumps(WKL,ensure_ascii=False,separators=(',',':')))
+print('weekly',len(WKL['k']),'kinds of activity,',len(WKL['b']),'bounties,',len(WKL['hub']),'challenges')
 COLS=20;sheet=Image.new('RGBA',(COLS*64,-(-len(pix)//COLS)*64))
 with ThreadPoolExecutor(12) as ex:
     for i,b in enumerate(ex.map(lambda u:keep(BN+u),pix)):sheet.paste(Image.open(io.BytesIO(b)).convert('RGBA').resize((64,64),Image.LANCZOS),(i%COLS*64,i//COLS*64))

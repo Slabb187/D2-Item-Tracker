@@ -10,6 +10,7 @@ A Destiny 2 app for Windows: every gun and armour set, the rolls worth keeping, 
 - **Equip** on any build brings the gear from your vault and other characters, puts it on and sets its armour and weapon mods. The app only changes anything when you choose it, and it can't dismantle or delete.
 - **Builds** are grouped by class, and each has its own page: subclass, gear, mods, artifact and perks, strengths and weaknesses, and how to play it. Change any of it to make your own.
 - **Characters** shows what each character has on and is carrying. Equip or move any piece, collect from the Postmaster, and change subclass, abilities, armour mods and weapon mods. See the artifact and its perks, and copy your in-game loadouts into your builds.
+- **Weekly** lists what starts again each Tuesday, from raids and dungeons to Portal rewards, challenges, bounties and clan rewards, with what each of your characters has done, what's left and what's ready to collect.
 - New drops usually show up within seconds while the app is open, with a keep or dismantle verdict.
 - Your gear list and builds stay on your PC, so the app opens with them on screen.
 - The app updates itself from this page.

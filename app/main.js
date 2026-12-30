@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, net, protocol, safeStorage, screen, session, shell, Menu } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { makeClient, SignInError } = require('./bungie');
-const { readState, forPage, run } = require('./equip');
+const { readState, forPage, run } = require('./equip'), { gather, weekly, resetBefore } = require('./week');
 
 const SITE = path.join(__dirname, 'site'), HOME = 'app://mainframe/index.html';
 // Unpackaged runs only: lets the tests stand in for Bungie. A shipped copy ignores it.
@@ -76,10 +76,10 @@ const changed = () => { changedAt = Date.now(); changedBy = bungie.clock(); };
 function show(S) { page = forPage(S, hashes); const t = JSON.stringify(page), same = t === pageText; pageText = t; if (!same) keepCache(); return !same; }
 // Last time's gear is kept on this PC, so the app opens with it on screen while it looks for changes
 let cacheT = 0;
-const cacheNow = () => { clearTimeout(cacheT); cacheT = 0; return JSON.stringify({ v: app.getVersion(), at: latest.seen, page, focus: latest.focus, shop }); };
+const cacheNow = () => { clearTimeout(cacheT); cacheT = 0; return JSON.stringify({ v: app.getVersion(), at: latest.seen, page, focus: latest.focus, shop, wk: { at: wk.at, v: wk.v } }); };
 function keepCache() { cacheT = cacheT || setTimeout(() => { const t = cacheNow(); fs.promises.writeFile(file('gear.tmp'), t).then(() => fs.promises.rename(file('gear.tmp'), file('gear.json'))).catch(() => {}); }, base ? 200 : 3000); }
 function dropCache() { clearTimeout(cacheT); cacheT = 0; for (const f of ['gear.json', 'gear.tmp']) try { fs.rmSync(file(f), { force: true }); } catch { /* nothing there */ } }
-function loadCache() { const c = readJson(file('gear.json')); if (c.v !== app.getVersion() || !c.page) return; page = c.page; pageText = JSON.stringify(page); latest.seen = c.at; latest.focus = c.focus; if (c.shop?.v) shop = c.shop; }
+function loadCache() { const c = readJson(file('gear.json')); if (c.v !== app.getVersion() || !c.page) return; page = c.page; pageText = JSON.stringify(page); latest.seen = c.at; latest.focus = c.focus; if (c.shop?.v) shop = c.shop; if (c.wk?.v) wk = c.wk; }
 
 const WHOLE = '102,200,201,204,205,206,300,304,305,310', LIGHT = '102,200,201,205,206';
 async function read(parts) {
@@ -220,6 +220,30 @@ async function stockUp(me) {
   if (!v.error && !v.vendorError && mine === era) { shop = { at: Date.now(), signed: me, v }; keepCache(); }
   return { ...v, focus: latest.focus || [] };
 }
+// This week's activities and what each character has done. The last answer is shown at once, and a new one follows by itself.
+// After signing out by time, the last answer for this week stays on screen. Without an account there's just the list
+let wk = { at: 0 }, weeking = null, wkLists = null;
+const readLists = () => wkLists = wkLists || Promise.all(['weekly', 'today'].map(f => fs.promises.readFile(path.join(SITE, f + '.json'), 'utf8').then(JSON.parse))).catch(e => { wkLists = null; throw e; });
+async function week(anew) {
+  if (!keys()) return { error: 'This copy isn’t registered with Bungie yet.' };
+  const on = signed(), good = wk.v && wk.v.reset === resetBefore(Date.now()) && (wk.v.signed || !on), age = Date.now() - wk.at;
+  if (good && (!on && wk.v.signed || age < (base ? 300 : anew ? 5000 : 60 * 1000))) return wk.v;
+  const p = weeking = weeking || weekNow(on).finally(() => { weeking = null; });
+  if (!good || anew) return p;
+  p.then(v => tell({ ...TICK, week: v })).catch(() => {}); return wk.v;
+}
+async function weekNow(on) {
+  const [W, T] = await readLists(), mine = era, open = u => bungie.get(keys(), null, u);
+  try {
+    const me = on ? await ask(async (k, t) => t.me || (t.me = await bungie.member(k, t))) : null;
+    const G = await gather({ open, me, ask: u => ask((k, t) => bungie.get(k, t, u)), old: wk.raw }), v = weekly({ W, G, names: T.a });
+    if (mine !== era) return v; // signed in or out meanwhile
+    wk = { at: Date.now(), v, raw: me ? { vendors: G.vendors, vat: G.vat } : undefined }; if (me) keepCache(); return v;
+  } catch (e) {
+    if (e instanceof SignInError && mine === era) ended(e, true);
+    return wk.v?.reset === resetBefore(Date.now()) ? { ...wk.v, trouble: e.message } : { ...weekly({ W, G: { at: Date.now() }, names: T.a }), trouble: e.message };
+  }
+}
 function equip(j) {
   if (!signed()) return status({ error: 'Your Bungie sign-in has ended. Sign in again to change your gear.' });
   const r = { id: ++made, name: String(j?.name || 'Build').slice(0, 80), phase: 'queued', text: 'Waiting for the last change to finish', done: { moved: 0, equipped: 0, set: 0 }, problems: [], notes: [], job: j, stop: false, until: Date.now() + GIVE_UP };
@@ -231,14 +255,14 @@ function stopEquip(id) {
   jobs.filter(r => r.phase !== 'done' && (id == null || r.id === id)).forEach(r => { r.stop = true; if (r.phase !== 'working') finish(r, { failed: 'Stopped. Anything already moved stays where it is now.' }); });
   return status();
 }
-const forget = () => { latest = { at: 0, full: 0, minted: 0, seen: 0 }; page = null; pageText = ''; shop = { at: 0 }; dropCache(); };
+const forget = () => { latest = { at: 0, full: 0, minted: 0, seen: 0 }; page = null; pageText = ''; shop = { at: 0 }; wk = { at: 0 }; dropCache(); };
 async function callback(url) {
   if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
   let code;
   try { code = bungie.readCallback(url, pending); } catch (e) { return tell({ error: e.message }); }
   pending = null; // each sign-in link works once
   busy = true; tell();
-  try { const t = await bungie.token(keys(), code), me = await bungie.member(keys(), t); if (latest.S && latest.S.me.membershipId !== me.membershipId) forget(); era++; tok = { ...t, me }; trouble = ''; latest.at = latest.full = latest.minted = 0; keepToken(); }
+  try { const t = await bungie.token(keys(), code), me = await bungie.member(keys(), t); if (latest.S && latest.S.me.membershipId !== me.membershipId) forget(); era++; tok = { ...t, me }; trouble = ''; wk.at = 0; latest.at = latest.full = latest.minted = 0; keepToken(); }
   catch (e) { busy = false; return tell({ error: e.message }); }
   busy = false; stirred = Date.now();
   tell(await sync());
@@ -279,6 +303,7 @@ const handlers = {
   },
   look: () => { look(true); return status(); },
   today,
+  week,
   equip,
   stopEquip,
   restart: () => { if (update) updater().quitAndInstall(true, true); },
